@@ -8,6 +8,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   DYNAMODB_ENDPOINT: z.string().default('http://localhost:8000'),
   REDIS_URL: z.string().default('redis://localhost:6379'),
+  USERS_TABLE: z.string().default('users'),
 });
 
 const parsed = envSchema.safeParse(process.env);
