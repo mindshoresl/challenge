@@ -5,7 +5,7 @@ import pino from 'pino';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import healthRouter from './routes/health.js';
-import userRoutes from './modules/user/userRoutes.js';
+import authRoutes from './modules/auth/authRoutes.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { ensureTableExists } from './lib/tableInit.js';
 
@@ -21,7 +21,7 @@ app.use(express.json());
 app.use(pinoHttp({ logger }));
 
 app.use(healthRouter);
-app.use('/api', apiLimiter, userRoutes);
+app.use('/api', apiLimiter, authRoutes);
 
 ensureTableExists()
   .then(() => {

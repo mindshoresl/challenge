@@ -1,0 +1,11 @@
+{
+  "version": "1",
+  "name": "challenge-api",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"],
+  "vars": {
+    "baseUrl": "http://localhost:3000",
+    "accessToken": "",
+    "refreshToken": ""
+  }
+}

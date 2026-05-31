@@ -9,6 +9,9 @@ const envSchema = z.object({
   DYNAMODB_ENDPOINT: z.string().default('http://localhost:8000'),
   REDIS_URL: z.string().default('redis://localhost:6379'),
   WORKSPACE_TABLE: z.string().default('workspace'),
+  JWT_SECRET: z.string().default('dev-secret-change-in-production'),
+  ACCESS_TOKEN_EXPIRES_IN: z.string().default('15m'),
+  REFRESH_TOKEN_EXPIRES_IN_MS: z.coerce.number().default(7 * 24 * 60 * 60 * 1000),
 });
 
 const parsed = envSchema.safeParse(process.env);
