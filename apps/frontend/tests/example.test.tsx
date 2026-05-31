@@ -4,8 +4,8 @@ import { render, screen } from '@testing-library/react';
 import { App } from '../src/app/App';
 
 describe('App', () => {
-  it('should render dark mode hint', () => {
+  it('should render home', () => {
     render(<App />);
-    expect(screen.getByText((content) => content.includes('toggle dark mode'))).toBeInTheDocument();
+    expect(screen.getByText('home')).toBeInTheDocument();
   });
 });
