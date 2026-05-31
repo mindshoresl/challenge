@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String       @id @default(cuid())
+  name          String?
+  email         String       @unique
+  passwordHash  String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  collections  Collection[]
+}
+
+model Collection {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  userId      String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collectionItems CollectionItem[]
+
+  @@index([userId])
+}
+
+model CollectionItem {
+  id           String    @id @default(cuid())
+  collectionId String
+  nasaImageId  String
+  createdAt    DateTime  @default(now())
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  nasaImage  NasaImage  @relation(fields: [nasaImageId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, nasaImageId])
+  @@index([nasaImageId])
+}
+
+model NasaImage {
+  id           String         @id @default(cuid())
+  nasaId       String         @unique
+  title        String
+  description  String?
+  mediaType    String
+  imageUrl     String
+  nasaDate     DateTime
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  collectionItems CollectionItem[]
+  imageTags       ImageTag[]
+
+  @@index([nasaDate])
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+
+  imageTags ImageTag[]
+}
+
+model ImageTag {
+  id         String   @id @default(cuid())
+  nasaImageId String
+  tagId      String
+  createdAt  DateTime @default(now())
+
+  nasaImage NasaImage @relation(fields: [nasaImageId], references: [id], onDelete: Cascade)
+  tag       Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([nasaImageId, tagId])
+  @@index([tagId])
+}
