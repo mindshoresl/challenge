@@ -1,13 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { ThemeProvider } from 'next-themes';
 
-import './index.css';
-import App from './App.tsx';
-import { ThemeProvider } from '@/components/theme-provider.tsx';
+import './app/styles/globals.css';
+import { App } from './app/App';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <App />
     </ThemeProvider>
   </StrictMode>,
