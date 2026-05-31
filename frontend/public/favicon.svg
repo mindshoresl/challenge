@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8" fill="#0f172a"/>
+  <!-- Stars -->
+  <circle cx="5" cy="5" r="1" fill="#e2e8f0" opacity="0.8"/>
+  <circle cx="27" cy="4" r="0.8" fill="#e2e8f0" opacity="0.6"/>
+  <circle cx="28" cy="26" r="1" fill="#e2e8f0" opacity="0.7"/>
+  <circle cx="4" cy="27" r="0.7" fill="#e2e8f0" opacity="0.5"/>
+  <!-- Rocket body -->
+  <path d="M16 4 L21 14 L21 22 L16 25 L11 22 L11 14 Z" fill="#7c3aed"/>
+  <!-- Nose cone highlight -->
+  <path d="M16 4 L21 14 L11 14 Z" fill="#a78bfa"/>
+  <!-- Window -->
+  <circle cx="16" cy="17" r="2.8" fill="#0f172a" stroke="#c4b5fd" stroke-width="1.2"/>
+  <!-- Left fin -->
+  <path d="M11 19 L7 26 L11 23 Z" fill="#6d28d9"/>
+  <!-- Right fin -->
+  <path d="M21 19 L25 26 L21 23 Z" fill="#6d28d9"/>
+  <!-- Flame outer -->
+  <ellipse cx="16" cy="27.5" rx="3" ry="2" fill="#f59e0b"/>
+  <!-- Flame inner -->
+  <ellipse cx="16" cy="28.5" rx="1.5" ry="1.2" fill="#fef3c7"/>
+</svg>

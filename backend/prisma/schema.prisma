@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  password    String
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  collections Collection[]
+}
+
+model Collection {
+  id          String            @id @default(cuid())
+  name        String
+  description String?
+  userId      String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  deletedAt   DateTime?
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images      CollectionImage[]
+}
+
+model CollectionImage {
+  id           String    @id @default(cuid())
+  collectionId String
+  nasaId       String
+  title        String
+  url          String
+  date         String?
+  description  String?
+  aiSummary    String?
+  addedAt      DateTime  @default(now())
+  deletedAt    DateTime?
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  tags         ImageTag[]
+
+  @@unique([collectionId, nasaId])
+}
+
+model Tag {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  images    ImageTag[]
+}
+
+model ImageTag {
+  imageId   String
+  tagId     String
+  deletedAt DateTime?
+  image     CollectionImage @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  tag       Tag             @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([imageId, tagId])
+}
