@@ -17,3 +17,11 @@ export const authLimiter = rateLimit({
     error: 'Too many attempts, please try again later',
   },
 });
+
+export const searchLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many search requests, please try again later' },
+});
