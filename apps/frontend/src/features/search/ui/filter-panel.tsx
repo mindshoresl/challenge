@@ -1,4 +1,6 @@
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useDebounce } from '@/shared/lib/use-debounce';
 import { FilterSelect } from './filter-select';
 import { ROVER_OPTIONS, CAMERA_OPTIONS, MISSION_OPTIONS, MEDIA_TYPE_OPTIONS } from './options';
 import { Label } from '@/shared/ui/label';
@@ -10,8 +12,33 @@ interface FilterPanelProps {
   onFiltersChange: (filters: SearchFilters) => void;
 }
 
+const YEAR_REGEX = /^\d{4}$/;
+
 export function FilterPanel({ open, filters, onFiltersChange }: FilterPanelProps) {
+  const [localYearStart, setLocalYearStart] = useState(filters.yearStart ?? '');
+  const [localYearEnd, setLocalYearEnd] = useState(filters.yearEnd ?? '');
+
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
+
+  const debouncedYearStart = useDebounce(localYearStart, 400);
+  const debouncedYearEnd = useDebounce(localYearEnd, 400);
+
+  useEffect(() => {
+    if (debouncedYearStart === (filtersRef.current.yearStart ?? '')) return;
+    if (debouncedYearStart !== '' && !YEAR_REGEX.test(debouncedYearStart)) return;
+    onFiltersChange({ ...filtersRef.current, yearStart: debouncedYearStart || undefined });
+  }, [debouncedYearStart, onFiltersChange]);
+
+  useEffect(() => {
+    if (debouncedYearEnd === (filtersRef.current.yearEnd ?? '')) return;
+    if (debouncedYearEnd !== '' && !YEAR_REGEX.test(debouncedYearEnd)) return;
+    onFiltersChange({ ...filtersRef.current, yearEnd: debouncedYearEnd || undefined });
+  }, [debouncedYearEnd, onFiltersChange]);
+
   const update = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
+
+  const sanitizeYear = (raw: string) => raw.replace(/\D/g, '').slice(0, 4);
 
   return (
     <AnimatePresence initial={false}>
@@ -29,8 +56,9 @@ export function FilterPanel({ open, filters, onFiltersChange }: FilterPanelProps
               <input
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 placeholder="2020"
-                value={filters.yearStart ?? ''}
-                onChange={(e) => update({ yearStart: e.target.value || undefined })}
+                inputMode="numeric"
+                value={localYearStart}
+                onChange={(e) => setLocalYearStart(sanitizeYear(e.target.value))}
               />
             </div>
             <div className="space-y-1">
@@ -38,8 +66,9 @@ export function FilterPanel({ open, filters, onFiltersChange }: FilterPanelProps
               <input
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 placeholder="2024"
-                value={filters.yearEnd ?? ''}
-                onChange={(e) => update({ yearEnd: e.target.value || undefined })}
+                inputMode="numeric"
+                value={localYearEnd}
+                onChange={(e) => setLocalYearEnd(sanitizeYear(e.target.value))}
               />
             </div>
             <div className="space-y-1">
