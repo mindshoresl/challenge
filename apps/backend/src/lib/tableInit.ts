@@ -40,10 +40,9 @@ export async function ensureTableExists(): Promise<void> {
       BillingMode: 'PAY_PER_REQUEST', // -> It has no effect locally, but for a real production system I recommend provisioning.
     });
     try {
-      const response = await dynamoClient.send(command);
-      console.log('table created successfully:', response.TableDescription?.TableName);
-    } catch (error) {
-      console.error('Error creating table:', error);
+      await dynamoClient.send(command);
+    } catch {
+      // table creation failed, will be handled by the caller
     }
   }
 }

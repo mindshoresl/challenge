@@ -14,6 +14,7 @@ export const searchQuerySchema = z.object({
     .regex(/^\d{4}$/)
     .optional(),
   page: z.coerce.number().int().min(1).optional().default(1),
+  semantic: z.coerce.boolean().optional().default(false),
 });
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;

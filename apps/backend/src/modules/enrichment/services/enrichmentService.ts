@@ -1,11 +1,8 @@
 import type { Response } from 'express';
 import { streamText } from 'ai';
-import pino from 'pino';
 import { redis } from '../../../lib/redis.js';
 import { model } from '../../../config/provider.js';
 import type { EnrichBody, EnrichedContent, SseEvent } from '../model/enrichmentTypes.js';
-
-const logger = pino({ name: 'enrichment' });
 
 const CACHE_TTL = 86_400;
 
@@ -67,10 +64,8 @@ function parseContent(text: string): EnrichedContent | null {
     if (Array.isArray(parsed.funFacts) && typeof parsed.historicalContext === 'string') {
       return { funFacts: parsed.funFacts, historicalContext: parsed.historicalContext };
     }
-
-    logger.warn({ text: cleaned.slice(0, 200) }, 'AI response missing required fields');
-  } catch (error) {
-    logger.warn({ error, text: cleaned.slice(0, 200) }, 'Failed to parse AI response as JSON');
+  } catch {
+    // fallback to default content below
   }
 
   return null;
@@ -135,8 +130,7 @@ export async function enrichStream(data: EnrichBody, res: Response): Promise<voi
     } else {
       sendSse(res, { type: 'complete', content: buildFallbackContent(fullText) });
     }
-  } catch (error) {
-    logger.error({ error }, 'AI enrichment failed');
+  } catch {
     sendSse(res, { type: 'error', message: 'Error al generar contenido con IA' });
   }
 

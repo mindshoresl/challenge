@@ -20,9 +20,13 @@ export function useSearchQuery({ input, filters, semantic }: UseSearchQueryParam
     return { q: trimmed, filters, semantic };
   }, [trimmed, filters, semantic, isEmpty]);
 
-  const { data, error, isValidating } = useSWR(swrKey, ({ q, filters }) => searchNasa(q, filters), {
-    keepPreviousData: true,
-  });
+  const { data, error, isValidating } = useSWR(
+    swrKey,
+    ({ q, filters, semantic }) => searchNasa(q, filters, semantic),
+    {
+      keepPreviousData: true,
+    },
+  );
 
   return {
     data,
