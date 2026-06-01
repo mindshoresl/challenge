@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { Search, ChevronDown } from 'lucide-react';
 import { Switch } from '@/shared/ui/switch';
-import { FilterSelect } from './filter-select';
-import { ROVER_OPTIONS, CAMERA_OPTIONS, MISSION_OPTIONS, MEDIA_TYPE_OPTIONS } from './options';
-import type { SearchFilters } from '@/entities/search/types';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
+import { CollectionPanel } from './collection-panel';
+import { FilterPanel } from './filter-panel';
+import type { SearchFilters } from '@/entities/search/types';
+import type { Collection } from '@/entities/collection/types';
 
 interface SearchFormProps {
   value: string;
@@ -15,6 +16,11 @@ interface SearchFormProps {
   onFiltersChange: (filters: SearchFilters) => void;
   semantic: boolean;
   onSemanticChange: (checked: boolean) => void;
+  collections: Collection[];
+  selectedCollectionId: string | null;
+  onSelectCollection: (id: string | null) => void;
+  onCreateCollection: (name: string, description?: string) => Promise<Collection>;
+  onDeleteCollection: (id: string) => Promise<void>;
 }
 
 export function SearchForm({
@@ -24,12 +30,16 @@ export function SearchForm({
   onFiltersChange,
   semantic,
   onSemanticChange,
+  collections,
+  selectedCollectionId,
+  onSelectCollection,
+  onCreateCollection,
+  onDeleteCollection,
 }: SearchFormProps) {
   const [showFilters, setShowFilters] = useState(false);
+  const [showCollections, setShowCollections] = useState(false);
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
-
-  const update = (patch: Partial<SearchFilters>) => onFiltersChange({ ...filters, ...patch });
 
   return (
     <motion.div
@@ -53,12 +63,14 @@ export function SearchForm({
       </div>
 
       <div className="flex items-center gap-4 border-t px-4 py-2">
-        <span className="flex items-center gap-1 text-xs font-medium">
-          Descargar <ChevronDown className="size-3" />
-        </span>
-        <span className="flex items-center gap-1 text-xs font-medium">
-          Colecciones <ChevronDown className="size-3" />
-        </span>
+        <button
+          onClick={() => setShowCollections(!showCollections)}
+          className="flex items-center gap-1 text-xs font-medium"
+        >
+          {selectedCollectionId && <span className="size-1.5 rounded-full bg-primary" />}
+          Colecciones
+          <ChevronDown className="size-3" />
+        </button>
         <button
           onClick={() => setShowFilters(!showFilters)}
           className="flex items-center gap-1 text-xs font-medium"
@@ -69,74 +81,16 @@ export function SearchForm({
         </button>
       </div>
 
-      <AnimatePresence initial={false}>
-        {showFilters && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="overflow-hidden border-t"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-4 py-3">
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Año desde</Label>
-                <input
-                  className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                  placeholder="2020"
-                  value={filters.yearStart ?? ''}
-                  onChange={(e) => update({ yearStart: e.target.value || undefined })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Año hasta</Label>
-                <input
-                  className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                  placeholder="2024"
-                  value={filters.yearEnd ?? ''}
-                  onChange={(e) => update({ yearEnd: e.target.value || undefined })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Rover</Label>
-                <FilterSelect
-                  value={filters.rover}
-                  options={ROVER_OPTIONS}
-                  onChange={(v) => update({ rover: v })}
-                  placeholder="Seleccionar rover"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Cámara</Label>
-                <FilterSelect
-                  value={filters.camera}
-                  options={CAMERA_OPTIONS}
-                  onChange={(v) => update({ camera: v })}
-                  placeholder="Seleccionar cámara"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Misión</Label>
-                <FilterSelect
-                  value={filters.mission}
-                  options={MISSION_OPTIONS}
-                  onChange={(v) => update({ mission: v })}
-                  placeholder="Seleccionar misión"
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Tipo</Label>
-                <FilterSelect
-                  value={filters.mediaType}
-                  options={MEDIA_TYPE_OPTIONS}
-                  onChange={(v) => update({ mediaType: v as 'image' | 'video' | undefined })}
-                  placeholder="Seleccionar tipo"
-                />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <CollectionPanel
+        open={showCollections}
+        collections={collections}
+        selectedCollectionId={selectedCollectionId}
+        onSelectCollection={onSelectCollection}
+        onCreateCollection={onCreateCollection}
+        onDeleteCollection={onDeleteCollection}
+      />
+
+      <FilterPanel open={showFilters} filters={filters} onFiltersChange={onFiltersChange} />
     </motion.div>
   );
 }

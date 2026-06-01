@@ -11,6 +11,10 @@ export interface SearchItem {
   location?: string;
   album?: string;
   secondaryCreator?: string;
+  enrichedContent?: {
+    funFacts: string[];
+    historicalContext: string;
+  };
 }
 
 export interface SearchResponse {

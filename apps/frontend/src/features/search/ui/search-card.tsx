@@ -1,22 +1,15 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { Information } from './information';
+import { formatDate } from '@/shared/lib/format-date';
 import type { SearchItem } from '@/entities/search/types';
 
 interface SearchCardProps {
   item: SearchItem;
+  inCollection?: boolean;
 }
 
-function formatDate(iso: string): string {
-  if (!iso) return '';
-  return new Date(iso).toLocaleDateString('es-ES', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-export function SearchCard({ item }: SearchCardProps) {
+export function SearchCard({ item, inCollection }: SearchCardProps) {
   const img = item.thumbnail;
 
   return (
@@ -60,7 +53,7 @@ export function SearchCard({ item }: SearchCardProps) {
             <p className="mt-1 text-xs text-white/60">{formatDate(item.dateCreated)}</p>
           )}
         </div>
-        <Information item={item}>
+        <Information item={item} inCollection={inCollection}>
           <Button variant="ghost" className="bg-white text-black w-[50px] h-[50px] rounded-full">
             <ArrowRight />
           </Button>
