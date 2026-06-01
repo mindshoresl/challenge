@@ -5,38 +5,44 @@ import { SearchPage } from '@/pages/search/ui/SearchPage';
 import { NotFoundPage } from '@/pages/not-found/ui/NotFoundPage';
 import { PublicRoute } from '@/shared/ui/public-route';
 import { ProtectedRoute } from '@/shared/ui/protected-route';
+import { TopBar } from '@/shared/ui/top-bar';
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <PublicRoute>
-              <LoginPage />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/signup"
-          element={
-            <PublicRoute>
-              <SignupPage />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/search"
-          element={
-            <ProtectedRoute>
-              <SearchPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/404" element={<NotFoundPage />} />
-        <Route path="*" element={<Navigate to="/404" replace />} />
-      </Routes>
+      <div className="min-h-svh flex flex-col">
+        <TopBar />
+        <main className="flex-1">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <PublicRoute>
+                  <LoginPage />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/signup"
+              element={
+                <PublicRoute>
+                  <SignupPage />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/search"
+              element={
+                <ProtectedRoute>
+                  <SearchPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/404" element={<NotFoundPage />} />
+            <Route path="*" element={<Navigate to="/404" replace />} />
+          </Routes>
+        </main>
+      </div>
     </BrowserRouter>
   );
 }

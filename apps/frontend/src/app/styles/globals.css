@@ -131,3 +131,11 @@
     @apply font-sans;
     }
 }
+
+
+@layer utilities {
+  .mask-image-gradient {
+    mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+  }
+}
