@@ -10,6 +10,10 @@ export const updateCollectionSchema = z.object({
   description: z.string().trim().max(500).optional(),
 });
 
+export const updateItemTagsSchema = z.object({
+  tags: z.array(z.string().min(1).max(50)).min(0).max(20),
+});
+
 export const addItemSchema = z.object({
   nasaId: z.string().min(1),
   title: z.string().min(1),

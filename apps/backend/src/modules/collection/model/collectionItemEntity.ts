@@ -1,4 +1,10 @@
-import { PutCommand, QueryCommand, DeleteCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  PutCommand,
+  QueryCommand,
+  DeleteCommand,
+  GetCommand,
+  UpdateCommand,
+} from '@aws-sdk/lib-dynamodb';
 import { dynamoClient } from '../../../lib/dynamodb.js';
 import { env } from '../../../config/env.js';
 import type { CollectionItem, AddItemDTO } from './collectionTypes.js';
@@ -140,6 +146,23 @@ export async function deleteItem(
   } catch {
     return false;
   }
+}
+
+export async function updateItemTags(
+  userId: string,
+  collectionId: string,
+  nasaId: string,
+  tags: string[],
+): Promise<void> {
+  await dynamoClient.send(
+    new UpdateCommand({
+      TableName: env.WORKSPACE_TABLE,
+      Key: { PK: `USER#${userId}`, SK: `CITEM#${collectionId}#${nasaId}` },
+      UpdateExpression: 'SET #keywords = :tags',
+      ExpressionAttributeNames: { '#keywords': 'keywords' },
+      ExpressionAttributeValues: { ':tags': tags },
+    }),
+  );
 }
 
 export async function deleteAllCollectionItems(

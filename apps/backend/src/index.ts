@@ -7,6 +7,7 @@ import authRoutes from './modules/auth/authRoutes.js';
 import searchRoutes from './modules/search/searchRoutes.js';
 import enrichmentRoutes from './modules/enrichment/enrichmentRoutes.js';
 import collectionRoutes from './modules/collection/collectionRoutes.js';
+import tagRoutes from './modules/tags/tagRoutes.js';
 import { apiLimiter, searchLimiter, enrichLimiter } from './middleware/rateLimiter.js';
 import { ensureTableExists } from './lib/tableInit.js';
 
@@ -21,6 +22,7 @@ app.use('/api', apiLimiter, authRoutes);
 app.use('/api', searchLimiter, searchRoutes);
 app.use('/api', enrichLimiter, enrichmentRoutes);
 app.use('/api', apiLimiter, collectionRoutes);
+app.use('/api', apiLimiter, tagRoutes);
 
 ensureTableExists()
   .then(() => {

@@ -6,6 +6,7 @@ import {
   createCollectionSchema,
   updateCollectionSchema,
   addItemSchema,
+  updateItemTagsSchema,
 } from './model/collectionTypes.js';
 
 const router = Router();
@@ -32,5 +33,11 @@ router.post(
   collectionController.addItem,
 );
 router.delete('/collections/:id/items/:nasaId', authenticate, collectionController.removeItem);
+router.patch(
+  '/collections/:id/items/:nasaId/tags',
+  authenticate,
+  validate(updateItemTagsSchema),
+  collectionController.updateTags,
+);
 
 export default router;

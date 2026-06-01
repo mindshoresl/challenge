@@ -93,6 +93,18 @@ export async function removeItem(
   return deleted;
 }
 
+export async function updateItemTags(
+  userId: string,
+  collectionId: string,
+  nasaId: string,
+  tags: string[],
+): Promise<boolean> {
+  const collection = await collectionEntity.findCollectionById(userId, collectionId);
+  if (!collection) return false;
+  await collectionItemEntity.updateItemTags(userId, collectionId, nasaId, tags);
+  return true;
+}
+
 export async function listItems(
   userId: string,
   collectionId: string,

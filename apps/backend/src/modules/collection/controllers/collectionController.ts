@@ -79,6 +79,24 @@ export async function remove(req: AuthRequest, res: Response): Promise<void> {
   }
 }
 
+export async function updateTags(req: AuthRequest, res: Response): Promise<void> {
+  try {
+    const collectionId = req.params.id as string;
+    const nasaId = req.params.nasaId as string;
+    const { tags } = req.body as { tags: string[] };
+    const updated = await collectionService.updateItemTags(req.userId!, collectionId, nasaId, tags);
+
+    if (!updated) {
+      res.status(404).json({ error: 'Collection not found' });
+      return;
+    }
+
+    res.json({ tags });
+  } catch {
+    res.status(400).json({ error: 'Failed to update tags' });
+  }
+}
+
 export async function addItem(req: AuthRequest, res: Response): Promise<void> {
   try {
     const collectionId = req.params.id as string;
