@@ -6,6 +6,8 @@
   "vars": {
     "baseUrl": "http://localhost:3000",
     "accessToken": "",
-    "refreshToken": ""
+    "refreshToken": "",
+    "collectionId": "",
+    "nasaId": "PIA12345"
   }
 }

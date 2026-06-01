@@ -7,7 +7,9 @@ import { env } from './config/env.js';
 import healthRouter from './routes/health.js';
 import authRoutes from './modules/auth/authRoutes.js';
 import searchRoutes from './modules/search/searchRoutes.js';
-import { apiLimiter, searchLimiter } from './middleware/rateLimiter.js';
+import enrichmentRoutes from './modules/enrichment/enrichmentRoutes.js';
+import collectionRoutes from './modules/collection/collectionRoutes.js';
+import { apiLimiter, searchLimiter, enrichLimiter } from './middleware/rateLimiter.js';
 import { ensureTableExists } from './lib/tableInit.js';
 
 const logger = pino({
@@ -24,6 +26,8 @@ app.use(pinoHttp({ logger }));
 app.use(healthRouter);
 app.use('/api', apiLimiter, authRoutes);
 app.use('/api', searchLimiter, searchRoutes);
+app.use('/api', enrichLimiter, enrichmentRoutes);
+app.use('/api', apiLimiter, collectionRoutes);
 
 ensureTableExists()
   .then(() => {

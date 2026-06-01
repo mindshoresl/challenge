@@ -12,6 +12,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().default('dev-secret-change-in-production'),
   ACCESS_TOKEN_EXPIRES_IN: z.string().default('15m'),
   REFRESH_TOKEN_EXPIRES_IN_MS: z.coerce.number().default(7 * 24 * 60 * 60 * 1000),
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().default(''),
+  OPENAI_API_KEY: z.string().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);

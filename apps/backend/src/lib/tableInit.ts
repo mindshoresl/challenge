@@ -14,6 +14,7 @@ export async function ensureTableExists(): Promise<void> {
         { AttributeName: 'SK', AttributeType: 'S' },
         { AttributeName: 'GSI1PK', AttributeType: 'S' },
         { AttributeName: 'GSI2PK', AttributeType: 'S' },
+        { AttributeName: 'GSI3PK', AttributeType: 'S' },
       ],
       KeySchema: [
         { AttributeName: 'PK', KeyType: 'HASH' },
@@ -28,6 +29,11 @@ export async function ensureTableExists(): Promise<void> {
         {
           IndexName: 'GSI2',
           KeySchema: [{ AttributeName: 'GSI2PK', KeyType: 'HASH' }],
+          Projection: { ProjectionType: 'ALL' },
+        },
+        {
+          IndexName: 'GSI3',
+          KeySchema: [{ AttributeName: 'GSI3PK', KeyType: 'HASH' }],
           Projection: { ProjectionType: 'ALL' },
         },
       ],

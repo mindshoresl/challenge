@@ -1,0 +1,27 @@
+meta {
+  name: Update Collection
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/api/collections/{{collectionId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Misiones a Marte - Actualizado",
+    "description": "Colección actualizada de imágenes marcianas"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}
