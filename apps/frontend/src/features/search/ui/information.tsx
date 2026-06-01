@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   Dialog,
   DialogTrigger,
@@ -8,8 +8,12 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
-import { XIcon } from 'lucide-react';
+import { Spinner } from '@/shared/ui/spinner';
+import { XIcon, SparklesIcon, RotateCcwIcon } from 'lucide-react';
 import { useEnrichment } from '@/entities/enrichment/lib/use-enrichment';
+import { useTags } from '@/entities/tags/lib/use-tags';
+import { updateItemTags } from '@/entities/collection/api/collection-api';
+import { useSWRConfig } from 'swr';
 import { ScrollArea } from '@/shared/ui/scroll-area';
 import { formatDate } from '@/shared/lib/format-date';
 import { EnrichmentSection } from './enrichment-section';
@@ -20,15 +24,47 @@ interface InformationProps {
   item: SearchItem;
   children: ReactNode;
   inCollection?: boolean;
+  collectionId?: string;
 }
 
-export function Information({ item, children, inCollection }: InformationProps) {
-  const { received, content, status, generate, cancel } = useEnrichment(item.enrichedContent);
+export function Information({ item, children, inCollection, collectionId }: InformationProps) {
+  const {
+    received,
+    content,
+    status: enrichStatus,
+    generate,
+    cancel,
+  } = useEnrichment(item.enrichedContent);
+  const {
+    suggested,
+    selected,
+    status: tagStatus,
+    isDirty,
+    suggest,
+    toggleTag,
+    reset,
+  } = useTags(item.keywords);
+  const { mutate } = useSWRConfig();
+  const [saving, setSaving] = useState(false);
+
+  const handleSaveTags = async () => {
+    if (!collectionId) return;
+    setSaving(true);
+    try {
+      await updateItemTags(collectionId, item.id, selected);
+      await mutate(['collections', collectionId]);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <Dialog
       onOpenChange={(open) => {
-        if (!open) cancel();
+        if (!open) {
+          cancel();
+          reset();
+        }
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -77,9 +113,100 @@ export function Information({ item, children, inCollection }: InformationProps) 
               </p>
             </section>
 
+            {collectionId && (
+              <section>
+                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Tags
+                </h3>
+
+                {selected.length > 0 && (
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    {selected.map((tag) => (
+                      <button
+                        key={tag}
+                        onClick={() => toggleTag(tag)}
+                        className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+                      >
+                        {tag}
+                        <XIcon className="size-3" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {selected.length === 0 && tagStatus === 'idle' && (
+                  <p className="mb-3 text-xs text-muted-foreground">Sin tags.</p>
+                )}
+
+                {tagStatus === 'idle' && (
+                  <Button variant="outline" size="sm" onClick={() => suggest(item)}>
+                    <SparklesIcon className="size-3.5" />
+                    Sugerir tags con IA
+                  </Button>
+                )}
+
+                {tagStatus === 'loading' && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Spinner className="size-4" />
+                    Generando sugerencias…
+                  </div>
+                )}
+
+                {tagStatus === 'success' &&
+                  suggested.filter((t) => !selected.includes(t)).length > 0 && (
+                    <div className="mb-3">
+                      <p className="mb-1.5 text-xs text-muted-foreground">Sugerencias de IA:</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {suggested
+                          .filter((t) => !selected.includes(t))
+                          .map((tag) => (
+                            <button
+                              key={tag}
+                              onClick={() => toggleTag(tag)}
+                              className="inline-flex items-center rounded-full border border-dashed px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent"
+                            >
+                              + {tag}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                {tagStatus === 'success' &&
+                  suggested.filter((t) => !selected.includes(t)).length === 0 &&
+                  selected.length > 0 && (
+                    <p className="mb-3 text-xs text-muted-foreground">
+                      Todas las sugerencias han sido agregadas.
+                    </p>
+                  )}
+
+                {tagStatus === 'error' && (
+                  <div className="mb-3 space-y-2">
+                    <p className="text-xs text-destructive">No se pudieron generar sugerencias.</p>
+                    <Button variant="outline" size="sm" onClick={() => suggest(item)}>
+                      <RotateCcwIcon className="size-3.5" />
+                      Reintentar
+                    </Button>
+                  </div>
+                )}
+
+                {isDirty && (
+                  <div className="mt-2 flex gap-2">
+                    <Button size="sm" onClick={handleSaveTags} disabled={saving}>
+                      {saving && <Spinner className="size-3.5" />}
+                      {saving ? 'Guardando…' : 'Guardar tags'}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={reset} disabled={saving}>
+                      Descartar
+                    </Button>
+                  </div>
+                )}
+              </section>
+            )}
+
             <EnrichmentSection
               item={item}
-              status={status}
+              status={enrichStatus}
               received={received}
               content={content}
               onGenerate={generate}

@@ -25,7 +25,7 @@ export function CollectionItemCard({ item, onRemove }: CollectionItemCardProps) 
       transition={{ type: 'spring', stiffness: 260, damping: 22 }}
       className="break-inside-avoid mb-6 relative group"
     >
-      <SearchCard item={toSearchItem(item)} inCollection />
+      <SearchCard item={toSearchItem(item)} inCollection collectionId={item.collectionId} />
       <Popover
         open={removeConfirm === item.nasaId}
         onOpenChange={(open) => setRemoveConfirm(open ? item.nasaId : null)}

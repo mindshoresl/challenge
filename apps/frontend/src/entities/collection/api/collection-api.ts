@@ -34,3 +34,11 @@ export async function addCollectionItem(
 export async function deleteCollectionItem(collectionId: string, nasaId: string): Promise<void> {
   await api.delete(`/api/collections/${collectionId}/items/${nasaId}`);
 }
+
+export async function updateItemTags(
+  collectionId: string,
+  nasaId: string,
+  tags: string[],
+): Promise<void> {
+  await api.patch(`/api/collections/${collectionId}/items/${nasaId}/tags`, { tags });
+}
