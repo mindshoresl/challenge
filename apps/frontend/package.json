@@ -10,6 +10,7 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
+    "start": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
   },
