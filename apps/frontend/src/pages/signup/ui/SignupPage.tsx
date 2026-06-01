@@ -15,8 +15,8 @@ export function SignupPage() {
     try {
       await register(data);
       navigate('/search');
-    } catch {
-      setError('Error al crear la cuenta');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al crear la cuenta');
     }
   };
 

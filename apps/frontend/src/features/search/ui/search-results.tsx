@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { SearchCard } from './search-card';
-import { Spinner } from '@/shared/ui/spinner';
+import { Skeleton } from '@/shared/ui/skeleton';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/shared/ui/empty';
 import type { SearchResponse } from '@/entities/search/types';
 
@@ -14,8 +14,12 @@ interface SearchResultsProps {
 export function SearchResults({ results, query, loading, error }: SearchResultsProps) {
   if (loading) {
     return (
-      <div className="mt-8 flex justify-center">
-        <Spinner className="size-6" />
+      <div className="mx-auto mt-8 w-full columns-1 sm:columns-2 lg:columns-3 gap-4 sm:gap-6">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="break-inside-avoid mb-6">
+            <Skeleton className="h-[300px] sm:h-[400px] w-full rounded-xl" />
+          </div>
+        ))}
       </div>
     );
   }

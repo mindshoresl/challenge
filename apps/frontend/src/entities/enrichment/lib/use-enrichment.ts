@@ -101,7 +101,7 @@ export function useEnrichment(initialContent?: EnrichedContent) {
             }
 
             if (event.type === 'error') {
-              dispatch({ type: 'error' });
+              throw new Error(event.message || 'Error al generar contenido');
             }
           } catch {
             // skip malformed lines

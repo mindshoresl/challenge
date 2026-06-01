@@ -15,8 +15,8 @@ export function LoginPage() {
     try {
       await login(data);
       navigate('/search');
-    } catch {
-      setError('Credenciales inválidas');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Credenciales inválidas');
     }
   };
 
