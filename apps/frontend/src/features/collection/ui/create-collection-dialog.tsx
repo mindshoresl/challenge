@@ -7,6 +7,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/shared/ui/dialog';
+import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -32,6 +33,9 @@ export function CreateCollectionDialog({ onCreate, children }: CreateCollectionD
       setName('');
       setDescription('');
       setOpen(false);
+      toast.success('Colección creada');
+    } catch {
+      toast.error('Error al crear colección');
     } finally {
       setSaving(false);
     }

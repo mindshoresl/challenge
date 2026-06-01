@@ -6,7 +6,8 @@ export async function register(req: AuthRequest, res: Response): Promise<void> {
   try {
     const result = await authService.register(req.body);
     res.status(201).json(result);
-  } catch {
+  } catch (err) {
+    console.error('[Auth] Register failed:', (err as Error).message);
     res.status(400).json({ error: 'Registration failed' });
   }
 }
@@ -15,8 +16,9 @@ export async function login(req: AuthRequest, res: Response): Promise<void> {
   try {
     const result = await authService.login(req.body);
     res.json(result);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Login failed';
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Login failed';
+    console.error('[Auth] Login failed:', message);
     res.status(401).json({ error: message });
   }
 }
@@ -32,7 +34,8 @@ export async function refresh(req: AuthRequest, res: Response): Promise<void> {
 
     const result = await authService.refresh(refreshToken);
     res.json(result);
-  } catch {
+  } catch (err) {
+    console.error('[Auth] Refresh failed:', (err as Error).message);
     res.status(401).json({ error: 'Invalid refresh token' });
   }
 }
@@ -46,8 +49,9 @@ export async function logout(req: AuthRequest, res: Response): Promise<void> {
     }
 
     res.status(204).end();
-  } catch {
-    res.status(204).end();
+  } catch (err) {
+    console.error('[Auth] Logout failed:', (err as Error).message);
+    res.status(500).json({ error: 'Logout failed' });
   }
 }
 
@@ -55,7 +59,8 @@ export async function me(req: AuthRequest, res: Response): Promise<void> {
   try {
     const result = await authService.getMe(req.userId!);
     res.json(result);
-  } catch {
-    res.status(404).json({ error: 'Failed to get profile' });
+  } catch (err) {
+    console.error('[Auth] Get profile failed:', (err as Error).message);
+    res.status(500).json({ error: 'Failed to get profile' });
   }
 }

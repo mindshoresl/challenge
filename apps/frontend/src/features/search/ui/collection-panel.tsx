@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { PlusIcon, Trash2, Search } from 'lucide-react';
+import { PlusIcon, Trash2, Search, AlertTriangleIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Spinner } from '@/shared/ui/spinner';
@@ -12,6 +13,7 @@ import type { Collection } from '@/entities/collection/types';
 interface CollectionPanelProps {
   open: boolean;
   collections: Collection[];
+  error?: string | null;
   selectedCollectionId: string | null;
   onSelectCollection: (id: string | null) => void;
   onCreateCollection: (name: string, description?: string) => Promise<Collection>;
@@ -21,6 +23,7 @@ interface CollectionPanelProps {
 export function CollectionPanel({
   open,
   collections,
+  error,
   selectedCollectionId,
   onSelectCollection,
   onCreateCollection,
@@ -55,6 +58,13 @@ export function CollectionPanel({
                   className="h-8 pl-8 text-xs"
                 />
               </div>
+            )}
+
+            {error && (
+              <p className="flex items-center gap-1.5 py-2 text-xs text-destructive">
+                <AlertTriangleIcon className="size-3" />
+                {error}
+              </p>
             )}
 
             {filtered.length === 0 ? (
@@ -118,6 +128,8 @@ export function CollectionPanel({
                                 setDeleteConfirm(null);
                                 try {
                                   await onDeleteCollection(col.id);
+                                } catch {
+                                  toast.error('Error al eliminar colección');
                                 } finally {
                                   setDeleting(null);
                                 }

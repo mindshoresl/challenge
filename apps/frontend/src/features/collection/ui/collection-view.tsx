@@ -7,10 +7,17 @@ interface CollectionViewProps {
   collection: Collection;
   items: CollectionItem[];
   loading: boolean;
+  error?: string | null;
   onRemoveItem: (nasaId: string) => Promise<void>;
 }
 
-export function CollectionView({ collection, items, loading, onRemoveItem }: CollectionViewProps) {
+export function CollectionView({
+  collection,
+  items,
+  loading,
+  error,
+  onRemoveItem,
+}: CollectionViewProps) {
   return (
     <div className="mt-8">
       <div className="mb-6">
@@ -22,6 +29,12 @@ export function CollectionView({ collection, items, loading, onRemoveItem }: Col
           {collection.itemCount} {collection.itemCount === 1 ? 'imagen' : 'imágenes'}
         </p>
       </div>
+
+      {error && (
+        <div className="flex justify-center py-6">
+          <p className="text-sm text-destructive">{error}</p>
+        </div>
+      )}
 
       {loading && (
         <div className="flex justify-center py-12">

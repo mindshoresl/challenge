@@ -13,7 +13,8 @@ export async function enrich(req: AuthRequest, res: Response): Promise<void> {
 
   try {
     await enrichStream(req.body as EnrichBody, res);
-  } catch {
+  } catch (err) {
+    console.error('[Enrich] Failed:', (err as Error).message);
     res.write(`data: ${JSON.stringify({ type: 'error', message: 'Internal server error' })}\n\n`);
     res.end();
   }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookmarkIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/shared/ui/button';
 import { Spinner } from '@/shared/ui/spinner';
 import { Popover, PopoverTrigger, PopoverContent } from '@/shared/ui/popover';
@@ -52,6 +53,8 @@ export function SaveToCollectionButton({ item, enrichedContent }: SaveToCollecti
                     enrichedContent: enrichedContent ?? undefined,
                   });
                   await mutateCollections();
+                } catch {
+                  toast.error('Error al guardar en colección');
                 } finally {
                   setAddingTo(null);
                 }

@@ -6,7 +6,7 @@ export function validate(schema: ZodSchema) {
     const parsed = schema.safeParse(req.body);
 
     if (!parsed.success) {
-      res.status(400).json({ error: 'Validation failed' });
+      res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues });
       return;
     }
 
@@ -20,7 +20,7 @@ export function validateQuery<T>(schema: ZodSchema<T>) {
     const parsed = schema.safeParse(req.query);
 
     if (!parsed.success) {
-      res.status(400).json({ error: 'Validation failed' });
+      res.status(400).json({ error: 'Validation failed', issues: parsed.error.issues });
       return;
     }
 

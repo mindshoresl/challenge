@@ -14,12 +14,18 @@ export function SearchPage() {
 
   const { data, error, isValidating } = useSearchQuery({ input, filters, semantic });
 
-  const { collections, create: createCollection, remove: removeCollection } = useCollections();
+  const {
+    collections,
+    create: createCollection,
+    remove: removeCollection,
+    error: collectionsError,
+  } = useCollections();
   const { selectedId, select } = useCollectionUI();
   const {
     items: collectionItems,
     isLoading: itemsLoading,
     removeItem,
+    error: itemsError,
   } = useCollectionItems(selectedId);
 
   const selectedCollection = selectedId
@@ -56,6 +62,7 @@ export function SearchPage() {
             semantic={semantic}
             onSemanticChange={handleSemanticChange}
             collections={collections}
+            collectionsError={collectionsError?.message ?? null}
             selectedCollectionId={selectedId}
             onSelectCollection={select}
             onCreateCollection={createCollection}
@@ -68,6 +75,7 @@ export function SearchPage() {
               collection={selectedCollection}
               items={collectionItems}
               loading={itemsLoading}
+              error={itemsError?.message ?? null}
               onRemoveItem={handleRemoveItem}
             />
           ) : (

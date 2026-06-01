@@ -1,3 +1,4 @@
+import 'express-async-errors';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -9,6 +10,7 @@ import enrichmentRoutes from './modules/enrichment/enrichmentRoutes.js';
 import collectionRoutes from './modules/collection/collectionRoutes.js';
 import tagRoutes from './modules/tags/tagRoutes.js';
 import { apiLimiter, searchLimiter, enrichLimiter } from './middleware/rateLimiter.js';
+import { notFoundHandler, errorHandler } from './lib/errorHandler.js';
 import { ensureTableExists } from './lib/tableInit.js';
 
 const app = express();
@@ -23,6 +25,9 @@ app.use('/api', searchLimiter, searchRoutes);
 app.use('/api', enrichLimiter, enrichmentRoutes);
 app.use('/api', apiLimiter, collectionRoutes);
 app.use('/api', apiLimiter, tagRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 ensureTableExists()
   .then(() => {

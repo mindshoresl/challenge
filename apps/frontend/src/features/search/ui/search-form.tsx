@@ -17,6 +17,7 @@ interface SearchFormProps {
   semantic: boolean;
   onSemanticChange: (checked: boolean) => void;
   collections: Collection[];
+  collectionsError?: string | null;
   selectedCollectionId: string | null;
   onSelectCollection: (id: string | null) => void;
   onCreateCollection: (name: string, description?: string) => Promise<Collection>;
@@ -31,6 +32,7 @@ export function SearchForm({
   semantic,
   onSemanticChange,
   collections,
+  collectionsError,
   selectedCollectionId,
   onSelectCollection,
   onCreateCollection,
@@ -84,6 +86,7 @@ export function SearchForm({
       <CollectionPanel
         open={showCollections}
         collections={collections}
+        error={collectionsError}
         selectedCollectionId={selectedCollectionId}
         onSelectCollection={onSelectCollection}
         onCreateCollection={onCreateCollection}

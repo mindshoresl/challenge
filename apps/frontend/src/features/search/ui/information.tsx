@@ -9,6 +9,7 @@ import {
 } from '@/shared/ui/dialog';
 import { Button } from '@/shared/ui/button';
 import { Spinner } from '@/shared/ui/spinner';
+import { toast } from 'sonner';
 import { XIcon, SparklesIcon, RotateCcwIcon } from 'lucide-react';
 import { useEnrichment } from '@/entities/enrichment/lib/use-enrichment';
 import { useTags } from '@/entities/tags/lib/use-tags';
@@ -53,6 +54,9 @@ export function Information({ item, children, inCollection, collectionId }: Info
     try {
       await updateItemTags(collectionId, item.id, selected);
       await mutate(['collections', collectionId]);
+      toast.success('Tags guardados');
+    } catch {
+      toast.error('Error al guardar tags');
     } finally {
       setSaving(false);
     }

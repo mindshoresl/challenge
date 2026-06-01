@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { SearchCard } from '@/features/search/ui/search-card';
 import { Button } from '@/shared/ui/button';
 import { Spinner } from '@/shared/ui/spinner';
@@ -55,6 +56,8 @@ export function CollectionItemCard({ item, onRemove }: CollectionItemCardProps) 
                 setRemoveConfirm(null);
                 try {
                   await onRemove(item.nasaId);
+                } catch {
+                  toast.error('Error al eliminar imagen');
                 } finally {
                   setDeleting(false);
                 }
