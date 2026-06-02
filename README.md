@@ -1,135 +1,86 @@
-# MindShore - Desafio Técnico
+# NASA Image Search
 
-**Plataforma de Exploración Espacial con IA**
+Buscador de imágenes de la NASA con autenticación,
+colecciones, enriquecimiento con IA y búsqueda semántica.
 
-> Crea una aplicación web fullstack que permita explorar, curar y enriquecer contenido espacial de NASA utilizando IA generativa.
+## Stack
 
-Este challenge es abierto y público. No necesitas que nadie te invite. Si sos desarrollador/a y querés sumarte a MindShore, este es tu punto de entrada.
+- **Backend:** Express + DynamoDB (single-table) + Redis + Vercel AI SDK v4
+- **Frontend:** React + Vite + shadcn/ui + SWR + Zustand
+- **IA:** Gemini para enriquecimiento, búsqueda semántica y sugerencia de tags
 
-## ¿Cómo participar?
+## Instalación y ejecución
+
+### Requisitos
+
+- Node.js 20+
+- pnpm
+- Cuenta de Google AI Studio para API key de Gemini o OpenAI
+
+### Servicios locales
+
+```bash
+docker compose up -d    # DynamoDB Local (:8000), DynamoDB Admin (:8001) y Redis (:6379)
+```
+
+### Variables de entorno
+
+Backend (`apps/backend/.env`):
 
 ```
-1. Forkeá este repositorio
-2. Leé este README completo antes de escribir una sola línea de código
-3. Construí tu solución
-4. Abrí un Pull Request contra este repo con tu trabajo
-5. Nuestro equipo de ingeniería lo revisa y te da feedback
+PORT=3000
+NODE_ENV=development
+DYNAMODB_TABLE=nasa-images
+REDIS_URL=redis://localhost:6379
+JWT_ACCESS_SECRET=tu-secreto-access
+JWT_REFRESH_SECRET=tu-secreto-refresh
+JWT_ACCESS_EXPIRES=15m
+JWT_REFRESH_EXPIRES=7d
+GOOGLE_GENERATIVE_AI_API_KEY=tu-api-key-gemini
+OPENAI_API_KEY=tu-api-key-openai
 ```
 
-**No hay fecha límite.** Valoramos la calidad sobre la velocidad. Tomate el tiempo que necesites para demostrar tu mejor trabajo.
+Frontend (`apps/frontend/.env`):
 
-## El desafío
+```
+VITE_API_URL=http://localhost:3000  # Solo producción; dev usa proxy Vite
+```
 
-### Objetivo
+### Desarrollo
 
-Crear una aplicación web fullstack que conecte con la API de NASA para explorar imágenes espaciales, permita a los usuarios organizar ese contenido en colecciones, y use IA generativa (OpenAI) para enriquecer la experiencia.
+```bash
+pnpm install
+pnpm dev        # Backend en :3000 + Frontend en :5173 concurrentemente
+```
 
-### Funcionalidades core (obligatorias)
+Frontend en dev usa proxy Vite: `/api` → `http://localhost:3000`.
 
-| Feature | Descripción |
-|---------|-------------|
-| **Búsqueda avanzada** | Buscar imágenes de NASA con filtros: fecha, rover, cámara, misión |
-| **Colecciones personalizadas** | Los usuarios pueden crear múltiples colecciones temáticas, no solo "favoritos" |
-| **Enriquecimiento con IA** | Generar descripciones, datos curiosos o contexto historico de las imágenes usando OpenAI (o cualquier LLM) |
-| **Autenticación** | Registro, login, y que cada usuario tenga sus propias colecciones |
+### Producción
 
-### Diferenciadores (elegir al menos 2)
+```bash
+pnpm build
+pnpm start      # backend (dist/) + frontend (vite preview)
+```
 
-| Feature | Descripción |
-|---------|-------------|
-| Comparador de imágenes | Seleccionar 2+ imágenes y ver side-by-side con análisis comparativo generado por IA |
-| Timeline interactivo | Visualizar imágenes en una línea de tiempo navegable |
-| Exportar coleccion | Generar un PDF o presentación con las imágenes y descripciones |
-| Búsqueda semántica | Buscar imágenes por descripción natural ("mostrame atardeceres en Marte") |
-| Sistema de tags | Taggear imágenes manualmente o con sugerencias de IA |
+### Tests
 
-## Requisitos técnicos
+```bash
+pnpm test
+```
 
-### Frontend
+## Decisiones técnicas y trade-offs
 
-- Framework moderno (React, Vue 3, Angular, Svelte)
-- Estado global (Redux, Pinia, Zustand, o similar)
-- Diseño responsive
-- Manejo de estados de carga, error y vacío
-- Al menos **un test unitario** de componente
+| Decisión                         | Por qué                                                                                                                                             | Trade-off                                                                                                                                                                                                                                                                                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **IA on-demand (botón)**         | Evita costo y latencia en cada card abierta; SSE streaming muestra progreso en tiempo real                                                          | Sin prefetch ni caché preventiva; el usuario espera activamente cada vez que solicita enriquecimiento o tags                                                                                                                                                                                      |
+| **Infraestructura local vs AWS** | `docker compose up -d` levanta DynamoDB Local + Redis sin cuentas AWS ni costos. Las vars `DYNAMODB_ENDPOINT` y `REDIS_URL` tienen defaults locales | Para producción real: DynamoDB requiere cambiar `endpoint` (eliminarlo o apuntar a AWS) y usar credenciales reales (env vars `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` o IAM role); Redis requiere apuntar `REDIS_URL` a ElastiCache. Ambas configuraciones se cambian vía env sin tocar código |
+| **Gemini con Vercel AI SDK**     | Gemini se eligió por facilidad personal (sin costo, API key simple). Vercel AI SDK v4 abstrae el proveedor                                          | Migrar a OpenAI, Anthropic u otro modelo solo requiere agregar la API key en `.env` y cambiar en `apps/backend/src/config/provider.ts` la línea `const model = google('...')` por `const model = openai('...')` el resto del código no se toca                                                    |
 
-### Backend
+## Qué haría con más tiempo
 
-- API RESTful o GraphQL
-- Autenticación con JWT o sesiones
-- Validación de inputs
-- Rate limiting básico para proteger las llamadas a APIs externas
-- Al menos **un test unitario o de integración**
-
-### Base de datos
-
-- Modelado relacional (PostgreSQL, MySQL, etc.) o documental coherente (MongoDB, Firebase, etc.)
-- Migraciones o seeds para facilitar el setup (o scripts para poblar datos iniciales)
-
-### DevOps (bonus)
-
-- Dockerizar la aplicación (`docker-compose` para levantar todo)
-- README con arquitectura y decisiones técnicas
-
-## APIs requeridas
-
-| API | Documentación |
-|-----|---------------|
-| NASA Image and Video Library | https://api.nasa.gov |
-| OpenAI GPT | https://platform.openai.com/docs |
-
-> **Nota:** La API de NASA es gratuita y solo requiere una API key que podes obtener en https://api.nasa.gov. Para OpenAI, podes usar el free tier o documentar como se integraria si no tenes acceso.
-
-## Criterios de evaluación
-
-| Aspecto | Peso |
-|---------|------|
-| Funcionalidad completa | 25% |
-| Calidad y claridad del código | 25% |
-| Arquitectura y estructura del proyecto | 20% |
-| UI/UX y atención al detalle | 15% |
-| Testing y documentación | 10% |
-| Creatividad y extras | 5% |
-
-## Entrega
-
-Tu Pull Request debe incluir:
-
-- **Código fuente completo** con historial de commits (queremos ver tu proceso)
-- **README en tu repo** con:
-  - Instrucciones de instalación y ejecución
-  - Decisiones técnicas y trade-offs
-  - Que harías con más tiempo
-- **Deploy funcional** es un plus (Vercel, Railway, Render, etc.)
-
-### Estructura del PR
-
-En la descripción de tu PR, contanos:
-
-1. ¿Qué construiste y por qué tomaste las decisiones que tomaste?
-2. ¿Qué diferenciadores elegiste y por qué?
-3. ¿Qué mejorías si tuvieras más tiempo?
-4. ¿Cualquier cosa que quieras que sepamos antes de revisar?
-
-## Consejos para destacar
-
-- **Commits atomicos y descriptivos** — nos importa ver como pensas, no un solo commit con todo
-- **Maneja errores de forma elegante** — tanto en frontend como backend. Los estados vacios y de error son parte de la UX
-- **Pensa en la seguridad** — no expongas API keys en el codigo, valida inputs, sanitiza datos
-- **Documenta las decisiones tecnicas** — especialmente los trade-offs. "Elegi X porque Y" vale más que la solución perfecta sin explicación
-- **Sorprendenos** — que harias diferente si este fuera tu producto?
-
-## ¿Preguntas?
-
-Si algo no esta claro, [abri un issue](https://github.com/mindshoresl/challenge/issues) en este repositorio. Hacer buenas preguntas es una habilidad que valoramos mucho.
-
-También podés escribirnos a **talent@mindshore.io**.
-
-## Sobre MindShore
-
-Somos una empresa de tecnología con presencia en mas de 12 países. Trabajamos en proyectos de Data & Analytics, Software Engineering, ERP/CRM e IA aplicada para clientes globales.
-
-Más info en [mindshore.io](https://mindshore.io/) y nuestro [LinkedIn](https://www.linkedin.com/company/mindshore)
-
-
-**Buena suerte. Esperamos ver tu talento.**
+- **Paginación real.** El componente `pagination.tsx` existe pero no está integrado.
+- **Tests.** Solo hay 2 tests. Agregaría tests unitarios para servicios.
+- **Optimistic UI.** Al agregar o quitar items de colecciones, actualizaría la UI inmediatamente y revertiría en caso de error, en lugar de esperar confirmación del servidor, por tiempo me queda pendiente.
+- **Invalidación de caché relacionada.** Si un item se actualiza, invalidar su caché de enriquecimiento en Redis en lugar de esperar expiración por TTL.
+- **CI/CD.** GitHub Actions para lint, typecheck, tests y deploy automático.
+- **Modo offline.** Service worker para cachear búsquedas recientes y permitir navegación sin conexión.
