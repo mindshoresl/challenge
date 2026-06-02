@@ -1,0 +1,19 @@
+meta {
+  name: Remove Item
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{baseUrl}}/api/collections/{{collectionId}}/items/{{nasaId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}

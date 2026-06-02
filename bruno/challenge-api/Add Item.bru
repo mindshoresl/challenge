@@ -1,0 +1,41 @@
+meta {
+  name: Add Item
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/collections/{{collectionId}}/items
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "nasaId": "PIA12345",
+    "title": "Jupiter's Great Red Spot",
+    "description": "Close-up view of the Great Red Spot.",
+    "thumbnail": "https://images-assets.nasa.gov/image/PIA12345/PIA12345~thumb.jpg",
+    "mediaType": "image",
+    "keywords": ["jupiter", "storm"],
+    "center": "JPL",
+    "dateCreated": "2017-07-10T00:00:00Z",
+    "photographer": "NASA/JPL-Caltech/SwRI/MSSS",
+    "enrichedContent": {
+      "funFacts": [
+        "La Gran Mancha Roja es una tormenta anticiclónica más grande que la Tierra.",
+        "Ha estado activa por al menos 350 años."
+      ],
+      "historicalContext": "La Gran Mancha Roja de Júpiter fue observada por primera vez en el siglo XVII."
+    }
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}

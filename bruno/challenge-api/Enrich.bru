@@ -1,0 +1,31 @@
+meta {
+  name: Enrich
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/enrich
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "nasaId": "PIA12345",
+    "title": "Jupiter's Great Red Spot",
+    "description": "Close-up view of the Great Red Spot, a persistent high-pressure region in the atmosphere of Jupiter, producing an anticyclonic storm.",
+    "keywords": ["jupiter", "storm", "great red spot", "atmosphere"],
+    "center": "JPL",
+    "photographer": "NASA/JPL-Caltech/SwRI/MSSS"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}

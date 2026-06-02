@@ -1,0 +1,34 @@
+meta {
+  name: Create Collection
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/collections
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Misiones a Marte",
+    "description": "Imágenes de rovers y misiones marcianas"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}
+
+script:post-response {
+  if (res.status === 201) {
+    const body = res.getBody();
+    bru.setVar('collectionId', body.id);
+  }
+}

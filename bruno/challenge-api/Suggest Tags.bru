@@ -1,0 +1,30 @@
+meta {
+  name: Suggest Tags
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/tags/suggest
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{accessToken}}
+}
+
+body:json {
+  {
+    "title": "Jupiter's Great Red Spot",
+    "description": "Close-up view of the Great Red Spot.",
+    "keywords": ["jupiter", "storm"],
+    "center": "JPL",
+    "photographer": "NASA/JPL-Caltech/SwRI/MSSS"
+  }
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}

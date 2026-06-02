@@ -1,0 +1,19 @@
+meta {
+  name: Search
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/search?q=jupiter&media_type=image&page=1
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}

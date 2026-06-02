@@ -1,0 +1,19 @@
+meta {
+  name: Semantic Search
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/api/search?q=mostrame+atardeceres+en+Marte&semantic=1
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{accessToken}}
+}
+
+vars:pre-request {
+  baseUrl: http://localhost:3000
+}
