@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+allowBuilds:
+  esbuild: true
+injectWorkspacePackages: true
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - react-hook-form@7.77.0
+  - openai@6.41.0
