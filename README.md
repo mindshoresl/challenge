@@ -1,135 +1,234 @@
-# MindShore - Desafio Técnico
+# MindShore Space Curator
 
-**Plataforma de Exploración Espacial con IA**
+**Languages:** **English** | [Português (BR)](README.pt-BR.md) | [Español](README.es.md)
 
-> Crea una aplicación web fullstack que permita explorar, curar y enriquecer contenido espacial de NASA utilizando IA generativa.
+Fullstack application to explore NASA space images, organize custom collections, and enrich content with generative AI.
 
-Este challenge es abierto y público. No necesitas que nadie te invite. Si sos desarrollador/a y querés sumarte a MindShore, este es tu punto de entrada.
+## Stack
 
-## ¿Cómo participar?
+- Monorepo: pnpm workspaces, TypeScript, Biome, and Vitest.
+- Frontend: React 19, TypeScript 6, Vite 8, Tailwind CSS 4, TanStack Query, Zustand, React Hook Form, Zod, and Paraglide JS.
+- Backend: Node.js 24, Elysia, Elysia.t/TypeBox, Eden Treaty, `@elysia/cors`, `@elysia/bearer`, `@elysia/jwt`, `elysia-rate-limit`, Drizzle ORM, PostgreSQL, `bcryptjs`, and OpenAI SDK.
+- Database: PostgreSQL with versioned SQL migrations.
+- DevOps: Docker Compose, multi-stage Dockerfile with `pnpm deploy`, and GitHub Actions.
 
+## Features
+
+| Requirement | Status |
+| --- | --- |
+| Advanced NASA search by text, date, rover, camera, and mission | Implemented |
+| Semantic search in natural language | Implemented |
+| User-owned custom collections | Implemented |
+| Registration/login with JWT | Implemented |
+| Generative AI enrichment | Implemented with OpenAI and local fallback |
+| Image comparator | Implemented |
+| Interactive timeline | Implemented |
+| Manual tags and AI-suggested tags | Implemented |
+| pt-BR, Spanish, and English internationalization | Implemented with Paraglide JS |
+| Frontend/backend tests | Implemented |
+| Docker Compose | Implemented |
+
+## Architecture
+
+```txt
+packages/
+  api/
+    src/
+      app.ts
+      main.ts
+      db/
+      shared/
+      modules/
+        auth/
+        nasa/
+        ai/
+        collections/
+
+  web/
+    src/
+      components/
+      hooks/
+      lib/
+      store/
+
+project.inlang/
+messages/
 ```
-1. Forkeá este repositorio
-2. Leé este README completo antes de escribir una sola línea de código
-3. Construí tu solución
-4. Abrí un Pull Request contra este repo con tu trabajo
-5. Nuestro equipo de ingeniería lo revisa y te da feedback
+
+```mermaid
+flowchart LR
+  User[User]
+
+  subgraph WebPackage[packages/web]
+    Web[React 19 + Vite]
+    Forms[React Hook Form + Zod]
+    I18n[Paraglide JS]
+    Store[Zustand Auth Store]
+    Query[TanStack Query]
+    Eden[Eden Treaty Client]
+  end
+
+  subgraph ApiPackage[packages/api]
+    Api[Elysia App]
+    Auth[Auth Module<br/>@elysia/bearer + @elysia/jwt + bcryptjs]
+    NasaModule[NASA Module<br/>advanced + semantic search]
+    AiModule[AI Module<br/>enrich, compare, tags]
+    Collections[Collections Module]
+    RateLimit[Rate Limit<br/>elysia-rate-limit]
+    Drizzle[Drizzle ORM]
+  end
+
+  Postgres[(PostgreSQL)]
+  Nasa[NASA APIs<br/>Mars Rover Photos + Image and Video Library]
+  OpenAI[OpenAI API]
+
+  User --> Web
+  Web --> Forms
+  Web --> I18n
+  Web --> Store
+  Web --> Query
+  Query --> Eden
+  Eden -->|typed REST| Api
+
+  Api --> Auth
+  Api --> NasaModule
+  Api --> AiModule
+  Api --> Collections
+  Api --> RateLimit
+
+  Auth --> Drizzle
+  Collections --> Drizzle
+  Drizzle --> Postgres
+
+  NasaModule --> Nasa
+  NasaModule -->|interprets natural search| OpenAI
+  AiModule -->|generates content| OpenAI
+  AiModule -->|uses metadata as fallback| Nasa
 ```
 
-**No hay fecha límite.** Valoramos la calidad sobre la velocidad. Tomate el tiempo que necesites para demostrar tu mejor trabajo.
+All workspaces live under `packages/*`, following the pnpm monorepo pattern used by the Docker build. `api` and `web` are the deployable applications.
 
-## El desafío
+The backend is organized by feature modules. Each module keeps Elysia routes, `Elysia.t` schemas, business rules, and data access close to each other.
 
-### Objetivo
+The frontend consumes the API with Eden Treaty:
 
-Crear una aplicación web fullstack que conecte con la API de NASA para explorar imágenes espaciales, permita a los usuarios organizar ese contenido en colecciones, y use IA generativa (OpenAI) para enriquecer la experiencia.
+```txt
+Elysia routes + Elysia.t -> type App -> Eden Treaty -> typed frontend
+```
 
-### Funcionalidades core (obligatorias)
+This avoids a duplicated contracts package. The frontend imports the application type from `@mindshore/api/app` and response types from `@mindshore/api/types`.
 
-| Feature | Descripción |
-|---------|-------------|
-| **Búsqueda avanzada** | Buscar imágenes de NASA con filtros: fecha, rover, cámara, misión |
-| **Colecciones personalizadas** | Los usuarios pueden crear múltiples colecciones temáticas, no solo "favoritos" |
-| **Enriquecimiento con IA** | Generar descripciones, datos curiosos o contexto historico de las imágenes usando OpenAI (o cualquier LLM) |
-| **Autenticación** | Registro, login, y que cada usuario tenga sus propias colecciones |
+Internationalization uses Paraglide JS with `project.inlang` and `messages/*` at the monorepo root. Vite compiles messages into `packages/web/src/paraglide` through `paraglideVitePlugin`; generated code is not committed.
 
-### Diferenciadores (elegir al menos 2)
+## Local Requirements
 
-| Feature | Descripción |
-|---------|-------------|
-| Comparador de imágenes | Seleccionar 2+ imágenes y ver side-by-side con análisis comparativo generado por IA |
-| Timeline interactivo | Visualizar imágenes en una línea de tiempo navegable |
-| Exportar coleccion | Generar un PDF o presentación con las imágenes y descripciones |
-| Búsqueda semántica | Buscar imágenes por descripción natural ("mostrame atardeceres en Marte") |
-| Sistema de tags | Taggear imágenes manualmente o con sugerencias de IA |
+On CachyOS/Arch:
 
-## Requisitos técnicos
+```bash
+sudo pacman -Syu
+sudo pacman -S --needed nodejs npm pnpm docker docker-compose postgresql
+```
 
-### Frontend
+This project targets Node `24.x` and pnpm `11.x`.
 
-- Framework moderno (React, Vue 3, Angular, Svelte)
-- Estado global (Redux, Pinia, Zustand, o similar)
-- Diseño responsive
-- Manejo de estados de carga, error y vacío
-- Al menos **un test unitario** de componente
+## Quick Setup
 
-### Backend
+```bash
+cp .env.example .env
+pnpm install
+docker compose up -d postgres
+pnpm db:migrate
+pnpm dev
+```
 
-- API RESTful o GraphQL
-- Autenticación con JWT o sesiones
-- Validación de inputs
-- Rate limiting básico para proteger las llamadas a APIs externas
-- Al menos **un test unitario o de integración**
+- Web: http://localhost:5173
+- API: http://localhost:8080/api/health
 
-### Base de datos
+## Docker
 
-- Modelado relacional (PostgreSQL, MySQL, etc.) o documental coherente (MongoDB, Firebase, etc.)
-- Migraciones o seeds para facilitar el setup (o scripts para poblar datos iniciales)
+```bash
+cp .env.example .env
+docker compose up --build
+```
 
-### DevOps (bonus)
+Compose starts:
 
-- Dockerizar la aplicación (`docker-compose` para levantar todo)
-- README con arquitectura y decisiones técnicas
+- `postgres` on `localhost:5432`
+- `api` on `localhost:8080`
+- `web` on `localhost:5173`
 
-## APIs requeridas
+The root Dockerfile uses separate targets for `api` and `web`. The API image follows pnpm's monorepo recipe with `pnpm deploy --prod`, copying only the API package, migrations, and required production dependencies.
 
-| API | Documentación |
-|-----|---------------|
-| NASA Image and Video Library | https://api.nasa.gov |
-| OpenAI GPT | https://platform.openai.com/docs |
+Inside Docker, Compose overrides the API `DATABASE_URL` to use the internal `postgres` hostname. For local execution outside Compose, use the `.env.example` value pointing to `localhost`.
 
-> **Nota:** La API de NASA es gratuita y solo requiere una API key que podes obtener en https://api.nasa.gov. Para OpenAI, podes usar el free tier o documentar como se integraria si no tenes acceso.
+## Environment Variables
 
-## Criterios de evaluación
+See [.env.example](.env.example).
 
-| Aspecto | Peso |
-|---------|------|
-| Funcionalidad completa | 25% |
-| Calidad y claridad del código | 25% |
-| Arquitectura y estructura del proyecto | 20% |
-| UI/UX y atención al detalle | 15% |
-| Testing y documentación | 10% |
-| Creatividad y extras | 5% |
+- `DATABASE_URL`: PostgreSQL connection string.
+- `JWT_SECRET`: strong secret used to sign tokens.
+- `NASA_API_KEY`: free NASA key. `DEMO_KEY` works for development but can return `429`.
+- `OPENAI_API_KEY`: optional. Without a key, the API returns deterministic summaries/tags to keep the flow testable.
+- `OPENAI_MODEL`: model used by AI calls. Default: `gpt-5-mini`.
+- `VITE_API_URL`: API origin used by the frontend.
 
-## Entrega
+## Scripts
 
-Tu Pull Request debe incluir:
+```bash
+pnpm dev          # web + api
+pnpm dev:web      # frontend only
+pnpm dev:api      # backend only
+pnpm db:migrate   # apply SQL migrations
+pnpm lint         # Biome across projects
+pnpm check        # API typecheck + web build/typecheck
+pnpm test         # Vitest for api and web
+pnpm build        # API typecheck + frontend build
+```
 
-- **Código fuente completo** con historial de commits (queremos ver tu proceso)
-- **README en tu repo** con:
-  - Instrucciones de instalación y ejecución
-  - Decisiones técnicas y trade-offs
-  - Que harías con más tiempo
-- **Deploy funcional** es un plus (Vercel, Railway, Render, etc.)
+## Main API
 
-### Estructura del PR
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/me`
+- `GET /api/nasa/search`
+- `POST /api/nasa/semantic-search`
+- `POST /api/ai/enrich`
+- `POST /api/ai/compare`
+- `POST /api/ai/tags`
+- `GET /api/collections`
+- `POST /api/collections`
+- `PATCH /api/collections/:collectionId`
+- `DELETE /api/collections/:collectionId`
+- `GET /api/collections/:collectionId/items`
+- `POST /api/collections/:collectionId/items`
+- `DELETE /api/collections/:collectionId/items/:itemId`
+- `POST /api/collections/:collectionId/items/:itemId/tags`
 
-En la descripción de tu PR, contanos:
+## Technical Decisions
 
-1. ¿Qué construiste y por qué tomaste las decisiones que tomaste?
-2. ¿Qué diferenciadores elegiste y por qué?
-3. ¿Qué mejorías si tuvieras más tiempo?
-4. ¿Cualquier cosa que quieras que sepamos antes de revisar?
+- Elysia was chosen to reduce boilerplate and keep validation, types, and HTTP contracts close to each route.
+- Eden Treaty replaces a manual client and large shared schemas while preserving end-to-end type safety.
+- Drizzle was chosen over Prisma because it is lighter, SQL-like, and explicit.
+- The project started with Rsbuild, then moved to Vite to use Paraglide's official `paraglideVitePlugin`, keeping simple HMR and tree-shakable messages.
+- Paraglide JS was chosen for i18n because it compiles messages into typed, tree-shakable ESM functions, avoiding large runtime dictionaries. https://paraglidejs.com/benchmark
+- `pnpm deploy` is used in Docker to avoid shipping the whole workspace in the final API image.
+- The backend uses two NASA providers: Mars Rover Photos for rover/camera filters and NASA Image and Video Library as general search and fallback.
+- Semantic search uses OpenAI when a key is available and local heuristics otherwise, keeping the feature testable without mandatory cost.
+- Image exploration is public; login is required for collections, AI actions, comparison, and tags, isolating data by user.
+- In-memory rate limiting protects endpoints that call NASA/OpenAI. Redis would be the natural production upgrade.
 
-## Consejos para destacar
+## Security and Trade-offs
 
-- **Commits atomicos y descriptivos** — nos importa ver como pensas, no un solo commit con todo
-- **Maneja errores de forma elegante** — tanto en frontend como backend. Los estados vacios y de error son parte de la UX
-- **Pensa en la seguridad** — no expongas API keys en el codigo, valida inputs, sanitiza datos
-- **Documenta las decisiones tecnicas** — especialmente los trade-offs. "Elegi X porque Y" vale más que la solución perfecta sin explicación
-- **Sorprendenos** — que harias diferente si este fuera tu producto?
+- Secrets stay only in the backend and are not exposed to the web bundle. The frontend receives only `VITE_API_URL`.
+- JWTs are sent through the `Authorization: Bearer` header and persisted in `localStorage` to keep the challenge delivery simple. This avoids cookie/CSRF complexity in the demo, but exposes the token if an XSS vulnerability exists. In production, I would move to sessions or JWTs in `HttpOnly`, `Secure`, and `SameSite` cookies, with CSRF protection and origin validation.
+- The backend validates inputs with `Elysia.t`, restricts collection access by user, and does not return internal database/stack details to the frontend.
+- The current rate limiter is in memory, suitable for a local/demo single instance. In multi-instance production, Redis or another shared store would be required.
+- Without active OpenAI quota, AI endpoints return metadata-based fallbacks and make the reason clear. With a valid `OPENAI_API_KEY` and active billing, they use the model configured in `OPENAI_MODEL`.
 
-## ¿Preguntas?
+## What I Would Improve With More Time
 
-Si algo no esta claro, [abri un issue](https://github.com/mindshoresl/challenge/issues) en este repositorio. Hacer buenas preguntas es una habilidad que valoramos mucho.
-
-También podés escribirnos a **talent@mindshore.io**.
-
-## Sobre MindShore
-
-Somos una empresa de tecnología con presencia en mas de 12 países. Trabajamos en proyectos de Data & Analytics, Software Engineering, ERP/CRM e IA aplicada para clientes globales.
-
-Más info en [mindshore.io](https://mindshore.io/) y nuestro [LinkedIn](https://www.linkedin.com/company/mindshore)
-
-
-**Buena suerte. Esperamos ver tu talento.**
+- Full deployment with frontend on Vercel and backend/Postgres on Railway, Render, or Fly.io.
+- Redis cache for NASA/OpenAI and distributed rate limiting.
+- PDF export for collections.
+- Semantic search with persisted embeddings.
+- PostgreSQL integration tests with Testcontainers.

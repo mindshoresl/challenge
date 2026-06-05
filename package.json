@@ -1,0 +1,23 @@
+{
+  "name": "mindshore-space-curator",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @mindshore/api --filter @mindshore/web dev",
+    "dev:api": "pnpm --filter @mindshore/api dev",
+    "dev:web": "pnpm --filter @mindshore/web dev",
+    "db:migrate": "pnpm --filter @mindshore/api db:migrate",
+    "build": "pnpm --filter @mindshore/api build && pnpm --filter @mindshore/web build",
+    "check": "pnpm --filter @mindshore/api check && pnpm --filter @mindshore/web check",
+    "lint": "pnpm --parallel --filter @mindshore/api --filter @mindshore/web lint",
+    "test": "pnpm --parallel --filter @mindshore/api --filter @mindshore/web test",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.16",
+    "@types/node": "24.12.4",
+    "typescript": "6.0.3",
+    "vitest": "4.1.8"
+  }
+}
