@@ -25,7 +25,9 @@ services:
       target: api
     restart: unless-stopped
     init: true
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-mindshore}:${POSTGRES_PASSWORD:-mindshore}@postgres:5432/${POSTGRES_DB:-mindshore}
       API_HOST: 0.0.0.0

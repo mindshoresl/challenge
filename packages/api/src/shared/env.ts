@@ -11,32 +11,40 @@ if (existsSync(envFile)) {
   loadEnvFile(envFile);
 }
 
-type Env = {
-  databaseUrl: string;
-  host: string;
-  port: number;
-  corsOrigin: string;
-  jwtSecret: string;
-  jwtTtlHours: number;
-  nasaApiKey: string;
-  openaiApiKey: string | undefined;
-  openaiModel: string;
-  rateLimitPerSecond: number;
-  rateLimitBurst: number;
-};
-
-export const env: Env = {
-  databaseUrl: required("DATABASE_URL"),
-  host: optional("API_HOST", "0.0.0.0"),
-  port: positiveNumber("API_PORT", 8080),
-  corsOrigin: optional("CORS_ORIGIN", "http://localhost:5173"),
-  jwtSecret: required("JWT_SECRET"),
-  jwtTtlHours: positiveNumber("JWT_TTL_HOURS", 24),
-  nasaApiKey: optional("NASA_API_KEY", "DEMO_KEY"),
-  openaiApiKey: optionalSecret("OPENAI_API_KEY"),
-  openaiModel: optional("OPENAI_MODEL", "gpt-5-mini"),
-  rateLimitPerSecond: positiveNumber("RATE_LIMIT_PER_SECOND", 2),
-  rateLimitBurst: positiveNumber("RATE_LIMIT_BURST", 20),
+export const env = {
+  get databaseUrl() {
+    return required("DATABASE_URL");
+  },
+  get host() {
+    return optional("API_HOST", "0.0.0.0");
+  },
+  get port() {
+    return positiveNumber("API_PORT", 8080);
+  },
+  get corsOrigin() {
+    return optional("CORS_ORIGIN", "http://localhost:5173");
+  },
+  get jwtSecret() {
+    return required("JWT_SECRET");
+  },
+  get jwtTtlHours() {
+    return positiveNumber("JWT_TTL_HOURS", 24);
+  },
+  get nasaApiKey() {
+    return optional("NASA_API_KEY", "DEMO_KEY");
+  },
+  get openaiApiKey() {
+    return optionalSecret("OPENAI_API_KEY");
+  },
+  get openaiModel() {
+    return optional("OPENAI_MODEL", "gpt-5-mini");
+  },
+  get rateLimitPerSecond() {
+    return positiveNumber("RATE_LIMIT_PER_SECOND", 2);
+  },
+  get rateLimitBurst() {
+    return positiveNumber("RATE_LIMIT_BURST", 20);
+  },
 };
 
 function required(name: string) {
