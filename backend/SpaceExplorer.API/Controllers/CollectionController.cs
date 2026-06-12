@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SpaceExplorer.Core.DTOs;
 using SpaceExplorer.Core.Interfaces;
 
@@ -9,6 +10,7 @@ namespace SpaceExplorer.API.Controllers
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
+    [EnableRateLimiting("FixedWindowPolicy")]
     public class CollectionController : ControllerBase
     {
         private readonly ICollectionService _collectionService;

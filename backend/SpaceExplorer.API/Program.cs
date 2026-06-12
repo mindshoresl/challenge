@@ -5,11 +5,39 @@ using Microsoft.IdentityModel.Tokens;
 using SpaceExplorer.Core.Interfaces;
 using SpaceExplorer.Infrastructure.Data;
 using SpaceExplorer.Infrastructure.Services;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+
 
 DotNetEnv.Env.Load("../.env");
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter(policyName: "FixedWindowPolicy", fixedOptions =>
+    {
+        fixedOptions.PermitLimit = 30;
+        fixedOptions.Window = TimeSpan.FromMinutes(1);
+        fixedOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        fixedOptions.QueueLimit = 2;
+    });
+
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "application/json";
+        
+        var errorResponse = new 
+        { 
+            message = "Demasiadas solicitudes al sector de control de misión. Por favor, espera un minuto antes de reintentar.",
+            retryAfter = "60 seconds"
+        };
+        
+        await context.HttpContext.Response.WriteAsJsonAsync(errorResponse, token);
+    };
+});
 
 builder.Services.AddCors(options =>
 {
@@ -70,9 +98,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseRouting();
 app.UseCors("ViteFrontendPolicy");
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
