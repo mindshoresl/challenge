@@ -33,6 +33,14 @@ export const ComparisonPage = () => {
   const [slot2, setSlot2] = useState<MediaItem | null>(null);
   const [result, setResult] = useState<ComparisonResult | null>(null);
   
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [alertModal, setAlertModal] = useState({ 
     isOpen: false, 
     type: 'success' as 'success' | 'error' | 'confirm',
@@ -109,26 +117,65 @@ export const ComparisonPage = () => {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0B0F19', color: '#F3F4F6', padding: '2rem', fontFamily: 'sans-serif' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0B0F19', color: '#F3F4F6', padding: isMobile ? '1rem' : '2rem', fontFamily: 'sans-serif' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2.5rem' }}>
-          <Sparkles size={34} style={{ color: '#3B82F6' }} />
-          <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-            <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Laboratorio Comparativo de IA</h1>
-            <p style={{ color: '#9CA3AF', fontSize: '0.9rem' }}>Confronta telemetría visual y datos astronómicos mediante redes neuronales</p>
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: isMobile ? 'column' : 'row', 
+          alignItems: isMobile ? 'stretch' : 'center', 
+          gap: '1rem', 
+          marginBottom: '2.5rem' 
+        }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
+            <Sparkles size={34} style={{ color: '#3B82F6', flexShrink: 0, marginTop: '0.25rem' }} />
+            <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+              <h1 style={{ fontSize: isMobile ? '1.6rem' : '2rem', fontWeight: 'bold', margin: 0 }}>Laboratorio Comparativo de IA</h1>
+              <p style={{ color: '#9CA3AF', fontSize: '0.9rem', margin: '0.25rem 0 0 0' }}>Confronta telemetría visual y datos astronómicos mediante redes neuronales</p>
+            </div>
           </div>
-          <button onClick={() => navigate('/collections')} style={{ marginLeft: 'auto', padding: '0.5rem 1rem', backgroundColor: '#1F2937', color: '#FFF', border: '1px solid #374151', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
+          <button 
+            onClick={() => navigate('/collections')} 
+            style={{ 
+              marginLeft: isMobile ? '0' : 'auto', 
+              padding: '0.6rem 1rem', 
+              backgroundColor: '#1F2937', 
+              color: '#FFF', 
+              border: '1px solid #374151', 
+              borderRadius: '6px', 
+              fontWeight: 'bold', 
+              cursor: 'pointer',
+              textAlign: 'center'
+            }}
+          >
             Volver a Colecciones
           </button>
         </div>
 
         {/* MESA DE TRABAJO (SLOTS DE IMÁGENES) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', marginBottom: '3rem' }}>
+        <div style={{ 
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          alignItems: 'center',
+          gap: isMobile ? '1rem' : '2rem', 
+          marginBottom: '3rem' 
+        }}>
           
           {/* Slot 1 */}
-          <div style={{ height: '260px', backgroundColor: '#111827', border: slot1 ? '2px dashed #A855F7' : '2px dashed #374151', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', overflow: 'hidden', position: 'relative' }}>
+          <div style={{ 
+            width: '100%',
+            height: '260px', 
+            backgroundColor: '#111827', 
+            border: slot1 ? '2px dashed #A855F7' : '2px dashed #374151', 
+            borderRadius: '12px', 
+            display: 'flex', 
+            flexDirection: 'column', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            overflow: 'hidden', 
+            position: 'relative' 
+          }}>
             {slot1 ? (
               <>
                 <img src={slot1.url} alt={slot1.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -140,14 +187,26 @@ export const ComparisonPage = () => {
           </div>
 
           {/* Icono de Intercambio Central */}
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <div style={{ backgroundColor: '#1F2937', padding: '1rem', borderRadius: '50%', border: '1px solid #374151', color: '#9CA3AF' }}>
+          <div style={{ transform: isMobile ? 'rotate(90deg)' : 'none', padding: isMobile ? '0.25rem' : '0' }}>
+            <div style={{ backgroundColor: '#1F2937', padding: '1rem', borderRadius: '50%', border: '1px solid #374151', color: '#9CA3AF', display: 'flex' }}>
               <ArrowLeftRight size={24} />
             </div>
           </div>
 
           {/* Slot 2 */}
-          <div style={{ height: '260px', backgroundColor: '#111827', border: slot2 ? '2px dashed #A855F7' : '2px dashed #374151', borderRadius: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', overflow: 'hidden', position: 'relative' }}>
+          <div style={{ 
+            width: '100%',
+            height: '260px', 
+            backgroundColor: '#111827', 
+            border: slot2 ? '2px dashed #A855F7' : '2px dashed #374151', 
+            borderRadius: '12px', 
+            display: 'flex', 
+            flexDirection: 'column', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            overflow: 'hidden', 
+            position: 'relative' 
+          }}>
             {slot2 ? (
               <>
                 <img src={slot2.url} alt={slot2.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -160,18 +219,24 @@ export const ComparisonPage = () => {
         </div>
 
         {/* Acciones de Lanzamiento */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginBottom: '3rem' }}>
-          <button onClick={handleResetSlots} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#1F2937', color: '#9CA3AF', border: '1px solid #374151', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'bold' }}>
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: isMobile ? 'column-reverse' : 'row',
+          justifyContent: 'center', 
+          gap: '1rem', 
+          marginBottom: '3rem' 
+        }}>
+          <button onClick={handleResetSlots} style={{ padding: '0.75rem 1.5rem', backgroundColor: '#1F2937', color: '#9CA3AF', border: '1px solid #374151', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', fontWeight: 'bold' }}>
             <RotateCcw size={16} /> Reajustar Mesa
           </button>
-          <button onClick={handleRunComparison} disabled={!slot1 || !slot2 || loading} style={{ padding: '0.75rem 2.5rem', backgroundColor: (!slot1 || !slot2) ? '#374151' : '#A855F7', color: '#FFF', border: 'none', borderRadius: '6px', cursor: (!slot1 || !slot2 || loading) ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 'bold', fontSize: '1rem' }}>
+          <button onClick={handleRunComparison} disabled={!slot1 || !slot2 || loading} style={{ padding: '0.75rem 2.5rem', backgroundColor: (!slot1 || !slot2) ? '#374151' : '#A855F7', color: '#FFF', border: 'none', borderRadius: '6px', cursor: (!slot1 || !slot2 || loading) ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', fontWeight: 'bold', fontSize: '1rem' }}>
             {loading ? 'Calculando Coincidencias...' : 'Computar Análisis por IA'}
           </button>
         </div>
 
         {/* RESULTADO DE LA INTELIGENCIA ARTIFICIAL */}
         {result && (
-          <div style={{ backgroundColor: '#111827', border: '1px solid #A855F744', borderRadius: '12px', padding: '2rem', marginBottom: '4rem', boxShadow: '0 0 20px rgba(168,85,247,0.1)' }}>
+          <div style={{ backgroundColor: '#111827', border: '1px solid #A855F744', borderRadius: '12px', padding: isMobile ? '1.25rem' : '2rem', marginBottom: '4rem', boxShadow: '0 0 20px rgba(168,85,247,0.1)' }}>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '1.5rem', color: '#A855F7', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <CheckCircle2 size={20} /> Telemetría Computada Exitosamente
             </h3>
@@ -181,7 +246,7 @@ export const ComparisonPage = () => {
                 <h4 style={{ color: '#E5E7EB', fontWeight: 'bold', marginBottom: '0.5rem' }}>🔬 Análisis Comparativo (Side-by-Side):</h4>
                 <p style={{ color: '#9CA3AF', fontSize: '0.95rem', lineHeight: '1.6' }}>{result.analisisSideBySide}</p>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
                 <div>
                   <h4 style={{ color: '#3B82F6', fontWeight: 'bold', marginBottom: '0.5rem' }}>🟢 Elementos en Común:</h4>
                   <p style={{ color: '#9CA3AF', fontSize: '0.95rem', lineHeight: '1.6' }}>{result.elementosComunes}</p>
@@ -208,7 +273,7 @@ export const ComparisonPage = () => {
             <p>Primero debes guardar al menos dos imágenes de la NASA en tus colecciones para activar la mesa de comparación.</p>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '1rem' }}>
             {allAvailableItems.map((item) => {
               const isSelected = slot1?.id === item.id || slot2?.id === item.id;
               return (
