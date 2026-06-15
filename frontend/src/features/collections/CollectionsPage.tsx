@@ -27,6 +27,14 @@ export const CollectionsPage = () => {
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null);
   const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null);
 
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [modalConfig, setModalConfig] = useState({
     isOpen: false,
     type: 'confirm' as 'success' | 'error' | 'confirm',
@@ -152,40 +160,84 @@ export const CollectionsPage = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#0B0F19', color: '#F3F4F6', padding: '2rem', fontFamily: 'sans-serif' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: '#0B0F19', color: '#F3F4F6', padding: isMobile ? '1rem' : '2rem', fontFamily: 'sans-serif' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2.5rem' }}>
-          <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Mis Álbumes Cósmicos</h1>
-          <button onClick={() => navigate('/search')} style={{ marginLeft: 'auto', padding: '0.5rem 1rem', backgroundColor: '#2563EB', color: '#FFF', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}>
-            Volver al Buscador
-          </button>
+        {/* Encabezado Responsivo Superior */}
+        <div style={{ 
+          display: 'flex', 
+          flexDirection: isMobile ? 'column' : 'row', 
+          alignItems: isMobile ? 'stretch' : 'center', 
+          gap: '1rem', 
+          marginBottom: '2.5rem' 
+        }}>
+          <h1 style={{ fontSize: isMobile ? '1.75rem' : '2rem', fontWeight: 'bold', margin: 0 }}>Mis Álbumes Cósmicos</h1>
+          
+          <div style={{ 
+            display: 'flex', 
+            flexDirection: isMobile ? 'column' : 'row', 
+            gap: '0.5rem', 
+            marginLeft: isMobile ? '0' : 'auto' 
+          }}>
+            <button 
+              onClick={() => navigate('/search')} 
+              style={{ 
+                padding: '0.6rem 1rem', 
+                backgroundColor: '#2563EB', 
+                color: '#FFF', 
+                border: 'none', 
+                borderRadius: '6px', 
+                fontWeight: 'bold', 
+                cursor: 'pointer',
+                textAlign: 'center'
+              }}
+            >
+              Volver al Buscador
+            </button>
 
-          <button 
-            onClick={() => navigate('/compare')} 
-            style={{ padding: '0.5rem 1rem', backgroundColor: '#A855F7', color: '#FFF', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer', marginRight: '0.5rem' }}
-          >
-            ✨ Abrir Comparador IA
-          </button>
+            <button 
+              onClick={() => navigate('/compare')} 
+              style={{ 
+                padding: '0.6rem 1rem', 
+                backgroundColor: '#A855F7', 
+                color: '#FFF', 
+                border: 'none', 
+                borderRadius: '6px', 
+                fontWeight: 'bold', 
+                cursor: 'pointer',
+                textAlign: 'center'
+              }}
+            >
+              ✨ Abrir Comparador IA
+            </button>
+          </div>
         </div>
 
         {collections.length === 0 ? (
           <p style={{ textAlign: 'center', color: '#9CA3AF', marginTop: '4rem' }}>Aún no has archivado ningún fragmento del espacio.</p>
         ) : (
           collections.map((col) => (
-            <div key={col.id} style={{ backgroundColor: '#111827', borderRadius: '12px', padding: '1.5rem', border: '1px solid #1F2937', marginBottom: '2.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                <div>
-                  <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#FFF' }}>{col.name}</h2>
-                  <p style={{ color: '#9CA3AF', fontSize: '0.9rem' }}>{col.description}</p>
+            <div key={col.id} style={{ backgroundColor: '#111827', borderRadius: '12px', padding: isMobile ? '1rem' : '1.5rem', border: '1px solid #1F2937', marginBottom: '2.5rem' }}>
+              
+              {/* Título y controles de cada Álbum */}
+              <div style={{ 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'flex-start', 
+                marginBottom: '1.5rem',
+                gap: '1rem'
+              }}>
+                <div style={{ minWidth: 0, flexGrow: 1 }}>
+                  <h2 style={{ fontSize: isMobile ? '1.3rem' : '1.5rem', fontWeight: 'bold', color: '#FFF', margin: '0 0 0.25rem 0', wordBreak: 'break-word' }}>{col.name}</h2>
+                  <p style={{ color: '#9CA3AF', fontSize: '0.9rem', margin: 0, wordBreak: 'break-word' }}>{col.description}</p>
                 </div>
-                <button onClick={() => triggerDeleteConfirmation(col.id)} title="Eliminar álbum entero" style={{ padding: '0.5rem', backgroundColor: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer' }}>
+                <button onClick={() => triggerDeleteConfirmation(col.id)} title="Eliminar álbum entero" style={{ padding: '0.5rem', backgroundColor: 'transparent', border: 'none', color: '#EF4444', cursor: 'pointer', flexShrink: 0 }}>
                   <Trash2 size={20} />
                 </button>
               </div>
 
-              {/* Grid Interno de MediaItems */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
+              {/* Grid Interno Adaptativo de MediaItems */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1.5rem' }}>
                 {col.items.map((item) => (
                   <div key={item.id} style={{ backgroundColor: '#1F2937', borderRadius: '8px', overflow: 'hidden', border: '1px solid #374151', display: 'flex', flexDirection: 'column', position: 'relative' }}>                   
                     <button 
