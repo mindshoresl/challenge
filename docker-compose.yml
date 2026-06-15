@@ -14,6 +14,36 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - space-network
+    restart: always
+
+  space-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: space-dotnet-api
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=space-db;Database=space_explorer_db;Username=space_admin;Password=SpaceSecurePassword2026!
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - space-db
+    networks:
+      - space-network
+
+  space-ui:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: space-react-ui
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - space-api
+    networks:
+      - space-network
 
 volumes:
   postgres_data:
