@@ -13,6 +13,11 @@ services:
     networks:
       - space-network
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U space_admin -d space_explorer_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   space-api:
     build:
@@ -26,7 +31,8 @@ services:
       - ConnectionStrings__DefaultConnection=Host=space-db;Database=space_explorer_db;Username=space_admin;Password=SpaceSecurePassword2026!
       - ASPNETCORE_ENVIRONMENT=Development
     depends_on:
-      - space-db
+      space-db:
+        condition: service_healthy
     networks:
       - space-network
 

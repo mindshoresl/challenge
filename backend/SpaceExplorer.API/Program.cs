@@ -8,11 +8,11 @@ using SpaceExplorer.Infrastructure.Services;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
-
 DotNetEnv.Env.Load("../.env");
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
+
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -42,29 +42,27 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ViteFrontendPolicy", policy =>
-        {
-            policy.WithOrigins(
-                        "http://localhost",
-                        "http://localhost:5173"
-                )
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
+    {
+        policy.WithOrigins("http://localhost", "http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
 });
 
-// Add services to the container.
+// Base de Datos
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
+// Servicios
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddHttpClient<INasaService, NasaService>();
-builder.Services.AddHttpClient<IAiService, AiService>();
 builder.Services.AddScoped<ICollectionService, CollectionService>();
 
+// HttpClients
 builder.Services.AddHttpClient<INasaService, NasaService>();
 builder.Services.AddHttpClient<IAiService, AiService>();
 
+// Autenticación JWT
 var secret = builder.Configuration["JwtSettings:Secret"] ?? "SuperSecretKeySpaceExplorer2026MindShoreChallenge!!";
 var key = Encoding.ASCII.GetBytes(secret);
 
@@ -92,26 +90,20 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseHttpsRedirection();
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-if (!app.Environment.IsProduction())
-{
-    app.UseHttpsRedirection();
-}
 
-app.UseHttpsRedirection();
 app.UseRouting();
-
 app.UseCors("ViteFrontendPolicy");
-
 app.UseRateLimiter();
+
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
+app.Services.SeedData();
 
 app.Run();
