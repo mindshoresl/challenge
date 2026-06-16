@@ -1,4 +1,3 @@
-cat << 'EOF' > README.md
 # 🌐 Space Explorer
 
 A modern, full-stack cosmic data platform built with cutting-edge technologies. Space Explorer enables users to connect directly with official NASA telemetry registries, organize media items into highly custom structural collections, and utilize artificial intelligence to extract deep stellar analytics.
