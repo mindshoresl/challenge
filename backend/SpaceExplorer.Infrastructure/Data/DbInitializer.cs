@@ -55,7 +55,7 @@ namespace SpaceExplorer.Infrastructure.Data
                     Id = "nasa_jwst_carina_nebula",
                     Title = "JWST ISIM test platform",
                     Description = "Example of a media item description for a stunning image of the Carina Nebula captured by the James Webb Space Telescope.",
-                    Url = "https://images-assets.nasa.gov/image/GSFC_20171208…e_e002133/GSFC_20171208_Archive_e002133~small.jpg",
+                    Url = "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002133/GSFC_20171208_Archive_e002133~small.jpg",
                     MediaType = "image",
                     AiEnrichedDescription = "Captured in infrared light by the James Webb Space Telescope, this image reveals previously invisible areas of star birth.",
                     AiFunFact = "These dramatic 'cliffs' are actually the edge of a gigantic gaseous cavity carved by intense stellar radiation."
