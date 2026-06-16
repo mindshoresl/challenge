@@ -21,10 +21,10 @@ services:
     container_name: space-dotnet-api
     restart: always
     ports:
-      - "8080:8080"
+      - "5100:8080"
     environment:
       - ConnectionStrings__DefaultConnection=Host=space-db;Database=space_explorer_db;Username=space_admin;Password=SpaceSecurePassword2026!
-      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_ENVIRONMENT=Development
     depends_on:
       - space-db
     networks:

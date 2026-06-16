@@ -42,11 +42,14 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ViteFrontendPolicy", policy =>
-    {
-        policy.WithOrigins("http://localhost:5173")
+        {
+            policy.WithOrigins(
+                        "http://localhost",
+                        "http://localhost:5173"
+                )
                 .AllowAnyHeader()
                 .AllowAnyMethod();
-    });
+        });
 });
 
 // Add services to the container.
@@ -96,9 +99,14 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+if (!app.Environment.IsProduction())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
 app.UseCors("ViteFrontendPolicy");
 
 app.UseRateLimiter();
