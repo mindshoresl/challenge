@@ -42,9 +42,9 @@ namespace SpaceExplorer.Infrastructure.Data
                 var media1 = new MediaItem
                 {
                     Id = "nasa_apod_mars_2026",
-                    Title = "Perseverance Rover in Jezero Crater",
-                    Description = "A stunning high-resolution panoramic view of the Martian surface captured by the Mastcam-Z instrument.",
-                    Url = "https://apod.nasa.gov/apod/image/2206/MarsPerseveranceJezeroCrater.jpg",
+                    Title = "Mars 2003",
+                    Description = "Example of a media item description for a Mars image taken by a rover in 2003.",
+                    Url = "	https://images-assets.nasa.gov/image/PIA04591/PIA04591~thumb.jpg",
                     MediaType = "image",
                     AiEnrichedDescription = "The image reveals sedimentary rock layers, suggesting an ancient lake bed ideal for biosignature hunting.",
                     AiFunFact = "Jezero Crater was chosen because it was once flooded with water and was home to an ancient river delta."
@@ -53,9 +53,9 @@ namespace SpaceExplorer.Infrastructure.Data
                 var media2 = new MediaItem
                 {
                     Id = "nasa_jwst_carina_nebula",
-                    Title = "Cosmic Cliffs in the Carina Nebula",
-                    Description = "This landscape of mountains and valleys speckled with glittering stars is actually the edge of a nearby, young, star-forming region.",
-                    Url = "https://stsci-opo.org/STScI-01G7ETG60VZ0N2Y6AYB2H9A4V2.png",
+                    Title = "JWST ISIM test platform",
+                    Description = "Example of a media item description for a stunning image of the Carina Nebula captured by the James Webb Space Telescope.",
+                    Url = "https://images-assets.nasa.gov/image/GSFC_20171208…e_e002133/GSFC_20171208_Archive_e002133~small.jpg",
                     MediaType = "image",
                     AiEnrichedDescription = "Captured in infrared light by the James Webb Space Telescope, this image reveals previously invisible areas of star birth.",
                     AiFunFact = "These dramatic 'cliffs' are actually the edge of a gigantic gaseous cavity carved by intense stellar radiation."
