@@ -1,135 +1,305 @@
-# MindShore - Desafio Técnico
+cat << 'EOF' > README.md
+# 🌐 Space Explorer
 
-**Plataforma de Exploración Espacial con IA**
+A modern, full-stack cosmic data platform built with cutting-edge technologies. Space Explorer enables users to connect directly with official NASA telemetry registries, organize media items into highly custom structural collections, and utilize artificial intelligence to extract deep stellar analytics.
 
-> Crea una aplicación web fullstack que permita explorar, curar y enriquecer contenido espacial de NASA utilizando IA generativa.
+---
 
-Este challenge es abierto y público. No necesitas que nadie te invite. Si sos desarrollador/a y querés sumarte a MindShore, este es tu punto de entrada.
+## 🎯 Project Overview
 
-## ¿Cómo participar?
+Space Explorer is a full-featured space curation network built as an advanced implementation for the MindShore Technical Challenge. It demonstrates professional engineering practices including asynchronous container orchestration, modular clean architectural boundaries, custom JWT authorization context pipelines, and granular rate-limiting algorithms to safeguard downstream integration limits.
 
-```
-1. Forkeá este repositorio
-2. Leé este README completo antes de escribir una sola línea de código
-3. Construí tu solución
-4. Abrí un Pull Request contra este repo con tu trabajo
-5. Nuestro equipo de ingeniería lo revisa y te da feedback
-```
+**Status:** Challenge-Completed | **Architecture:** Monorepo (React 19 Frontend + .NET 10 Backend)
 
-**No hay fecha límite.** Valoramos la calidad sobre la velocidad. Tomate el tiempo que necesites para demostrar tu mejor trabajo.
+---
 
-## El desafío
+## ✨ Features
 
-### Objetivo
+### Authentication & Security
+- 🔐 **Secure Registration & Login** - Identity authorization driven by JSON Web Tokens (JWT) protecting user-specific computational requests.
+- 🔒 **Password Cryptography** - Heavyweight server-side BCrypt credential hashing safeguarding structural user records.
+- 🚪 **Session Demarcation** - Instant client-side state flush and clean routing protection.
 
-Crear una aplicación web fullstack que conecte con la API de NASA para explorar imágenes espaciales, permita a los usuarios organizar ese contenido en colecciones, y use IA generativa (OpenAI) para enriquecer la experiencia.
+### Cosmic Exploration Features
+- 🔍 **NASA Advanced Search** - Multi-criteria parameter scanning across the official NASA Image and Video Library with tailored runtime sanitization.
+- 📂 **Galactic Album Curation** - Custom folder management enabling researchers to bundle specific deep-space phenomena into custom collections.
+- 🏷️ **Dynamic Tag Matrix** - Direct association layouts mapping space items with custom structural keyword metadata.
 
-### Funcionalidades core (obligatorias)
+### AI Integration & Extras (Chosen Multi-Differentiators)
+- 🧠 **AI-Powered Image Comparison Lab** - **(Differentiator 1)** Select two or more saved images from cosmic albums and dispatch side-by-side telemetric assessments with automated synthesis summaries derived via Large Language Models.
+- 🧬 **Autonomous Relational Ingestion** - Enriched automated context extraction, appending dynamic scientific overviews and structural historical metadata records to matching assets.
 
-| Feature | Descripción |
-|---------|-------------|
-| **Búsqueda avanzada** | Buscar imágenes de NASA con filtros: fecha, rover, cámara, misión |
-| **Colecciones personalizadas** | Los usuarios pueden crear múltiples colecciones temáticas, no solo "favoritos" |
-| **Enriquecimiento con IA** | Generar descripciones, datos curiosos o contexto historico de las imágenes usando OpenAI (o cualquier LLM) |
-| **Autenticación** | Registro, login, y que cada usuario tenga sus propias colecciones |
+### User Experience
+- 📱 **Fluid Responsive Design** - Viewports engineered with live dynamic state height/width listeners preventing media text overflows on mobile nodes.
+- ⚡ **Asynchronous Loading States** - Cohesive UI skeleton layouts, modal interaction alerts, and robust empty state tracking for missing astronomical records.
 
-### Diferenciadores (elegir al menos 2)
+---
 
-| Feature | Descripción |
-|---------|-------------|
-| Comparador de imágenes | Seleccionar 2+ imágenes y ver side-by-side con análisis comparativo generado por IA |
-| Timeline interactivo | Visualizar imágenes en una línea de tiempo navegable |
-| Exportar coleccion | Generar un PDF o presentación con las imágenes y descripciones |
-| Búsqueda semántica | Buscar imágenes por descripción natural ("mostrame atardeceres en Marte") |
-| Sistema de tags | Taggear imágenes manualmente o con sugerencias de IA |
-
-## Requisitos técnicos
+## 🛠️ Tech Stack
 
 ### Frontend
-
-- Framework moderno (React, Vue 3, Angular, Svelte)
-- Estado global (Redux, Pinia, Zustand, o similar)
-- Diseño responsive
-- Manejo de estados de carga, error y vacío
-- Al menos **un test unitario** de componente
+- **Framework:** React 19 (Latest Release) with Vite as an ultra-fast build toolchain.
+- **Language:** TypeScript (Strict structural typing).
+- **State Management:** Local Component Hook matrices backed by React Global Context Routers.
+- **Client Networking:** Axios instances targeting custom dockerized infrastructure routes.
+- **Vector Toolkit:** Lucide React icons.
+- **Routing Engine:** React Router DOM v6.
 
 ### Backend
+- **Runtime Environment:** .NET 10 Web API.
+- **Architectural Pattern:** Clean Architecture (Separation of API, Core Domain Entities, and Infrastructure services).
+- **Security Middlewares:** Native Microsoft Fixed Window Rate Limiter configuration to mitigate API quota exhaustion.
+- **Environment Handling:** DotNetEnv compilation handlers.
 
-- API RESTful o GraphQL
-- Autenticación con JWT o sesiones
-- Validación de inputs
-- Rate limiting básico para proteger las llamadas a APIs externas
-- Al menos **un test unitario o de integración**
+### Database & Environments
+- **System:** PostgreSQL 16 (Engine wrapped in Alpine Linux).
+- **Data Ingestion:** Automated Entity Framework migration runner combined with a data seeder module execution upon system startup.
+- **Containerization:** Comprehensive multi-stage Docker configurations.
 
-### Base de datos
+---
 
-- Modelado relacional (PostgreSQL, MySQL, etc.) o documental coherente (MongoDB, Firebase, etc.)
-- Migraciones o seeds para facilitar el setup (o scripts para poblar datos iniciales)
+## 📁 Project Structure
+challenge/
+├── frontend/                 # React 19 TypeScript client application
+│   ├── src/
+│   │   ├── components/       # Reusable layout fragments and modals
+│   │   │   ├── Layout.tsx
+│   │   │   ├── ProtectedRoute.tsx
+│   │   │   ├── SaveToCollectionModal.tsx
+│   │   │   └── SweetModal.tsx
+│   │   ├── core/             # API routing configurations and base stores
+│   │   │   ├── api.ts
+│   │   │   └── store.ts
+│   │   ├── features/         # Domain-driven functional modules
+│   │   │   ├── ai-tools/     # Comparison Page viewport view
+│   │   │   │   └── ComparisonPage.tsx
+│   │   │   ├── auth/         # Authentication layout forms and slices
+│   │   │   │   ├── AuthPages.tsx
+│   │   │   │   └── authSlice.ts
+│   │   │   ├── collections/  # Album galleries and collection structures
+│   │   │   │   └── CollectionsPage.tsx
+│   │   │   └── dashboard/    # Main NASA catalog query workspace
+│   │   │       └── SearchPage.tsx
+│   │   ├── test/             # Frontend unit test suites
+│   │   │   └── Layout.test.tsx
+│   │   ├── types/            # Strict TypeScript interface declarations
+│   │   ├── App.tsx           # Route directory definitions
+│   │   └── main.tsx          # Application bootloader mount
+│   ├── package.json
+│   └── vite.config.ts        # Vite configuration tracking vitest contexts
+│
+└── backend/                  # .NET 10 Clean Architecture API application
+├── SpaceExplorer.API/           # Controllers and HTTP configuration pipeline
+│   ├── Controllers/
+│   │   ├── AiController.cs
+│   │   ├── AuthController.cs
+│   │   ├── CollectionController.cs
+│   │   └── NasaController.cs
+│   └── Program.cs               # API pipeline bootstrapper (CORS, Rate Limits)
+├── SpaceExplorer.Core/          # Domain Entities, DTO contracts, and Interfaces
+│   ├── DTOs/
+│   ├── Entities/
+│   │   ├── Collection.cs
+│   │   ├── CollectionMedia.cs
+│   │   ├── MediaItem.cs
+│   │   ├── MediaItemTag.cs
+│   │   ├── Tag.cs
+│   │   └── User.cs
+│   └── Interfaces/
+├── SpaceExplorer.Infrastructure/# Data Context mapping and external API clients
+│   ├── Data/
+│   │   ├── AppDbContext.cs
+│   │   └── DbInitializer.cs     # Automatic production database seeding engine
+│   └── Services/
+└── SpaceExplorer.Tests/         # Backend xUnit testing target suites
 
-### DevOps (bonus)
+---
 
-- Dockerizar la aplicación (`docker-compose` para levantar todo)
-- README con arquitectura y decisiones técnicas
+## 🗄️ Database Schema
 
-## APIs requeridas
+The PostgreSQL cluster maintains a relational model containing 6 core tables with strict reference validation:
 
-| API | Documentación |
-|-----|---------------|
-| NASA Image and Video Library | https://api.nasa.gov |
-| OpenAI GPT | https://platform.openai.com/docs |
+### Users Table
+- Id (UUID, PRIMARY KEY)
+- Email (VARCHAR(255), UNIQUE, INDEX)
+- PasswordHash (TEXT)
+- CreatedAt (TIMESTAMP WITH TIME ZONE)
 
-> **Nota:** La API de NASA es gratuita y solo requiere una API key que podes obtener en https://api.nasa.gov. Para OpenAI, podes usar el free tier o documentar como se integraria si no tenes acceso.
+### Collections Table
+- Id (UUID, PRIMARY KEY)
+- Name (VARCHAR(100))
+- Description (VARCHAR(500))
+- UserId (UUID, FOREIGN KEY → Users.Id)
+- CreatedAt (TIMESTAMP WITH TIME ZONE)
 
-## Criterios de evaluación
+### MediaItems Table
+- Id (TEXT, PRIMARY KEY) -- Catalog token string delivered from NASA API repositories
+- Title (VARCHAR(200))
+- Description (TEXT)
+- Url (TEXT)
+- MediaType (VARCHAR(50))
+- AiEnrichedDescription (TEXT)
+- AiFunFact (TEXT)
 
-| Aspecto | Peso |
-|---------|------|
-| Funcionalidad completa | 25% |
-| Calidad y claridad del código | 25% |
-| Arquitectura y estructura del proyecto | 20% |
-| UI/UX y atención al detalle | 15% |
-| Testing y documentación | 10% |
-| Creatividad y extras | 5% |
+### CollectionMedias Table
+- CollectionId (UUID, PRIMARY KEY, FOREIGN KEY → Collections.Id)
+- MediaItemId (TEXT, PRIMARY KEY, FOREIGN KEY → MediaItems.Id)
+- AddedAt (TIMESTAMP WITH TIME ZONE)
 
-## Entrega
+### Tags Table
+- Id (UUID, PRIMARY KEY)
+- Name (VARCHAR(50), UNIQUE, INDEX)
 
-Tu Pull Request debe incluir:
+### MediaItemTags Table
+- MediaItemId (TEXT, PRIMARY KEY, FOREIGN KEY → MediaItems.Id)
+- TagId (UUID, PRIMARY KEY, FOREIGN KEY → Tags.Id)
 
-- **Código fuente completo** con historial de commits (queremos ver tu proceso)
-- **README en tu repo** con:
-  - Instrucciones de instalación y ejecución
-  - Decisiones técnicas y trade-offs
-  - Que harías con más tiempo
-- **Deploy funcional** es un plus (Vercel, Railway, Render, etc.)
+---
 
-### Estructura del PR
+## 🚀 Installation & Setup
 
-En la descripción de tu PR, contanos:
+### Prerequisites
+* Docker Desktop installed and initialized on your environment.
+* Git toolchain.
 
-1. ¿Qué construiste y por qué tomaste las decisiones que tomaste?
-2. ¿Qué diferenciadores elegiste y por qué?
-3. ¿Qué mejorías si tuvieras más tiempo?
-4. ¿Cualquier cosa que quieras que sepamos antes de revisar?
+### Container Execution Steps
 
-## Consejos para destacar
+1. Clone the Project Repository:
+   git clone https://github.com/Juansegomezn/challenge.git
+   cd challenge
 
-- **Commits atomicos y descriptivos** — nos importa ver como pensas, no un solo commit con todo
-- **Maneja errores de forma elegante** — tanto en frontend como backend. Los estados vacios y de error son parte de la UX
-- **Pensa en la seguridad** — no expongas API keys en el codigo, valida inputs, sanitiza datos
-- **Documenta las decisiones tecnicas** — especialmente los trade-offs. "Elegi X porque Y" vale más que la solución perfecta sin explicación
-- **Sorprendenos** — que harias diferente si este fuera tu producto?
+2. Establish Environment Credentials:
+   Configure a root .env file at the directory base to host external API secrets:
+   NASA_API_KEY=your_nasa_api_key_string
+   OPENAI_API_KEY=your_llm_api_key_string
 
-## ¿Preguntas?
+3. Orchestrate Container Ecosystem:
+   Deploy the entire application structure simultaneously using Docker Compose:
+   docker compose up -d --build
 
-Si algo no esta claro, [abri un issue](https://github.com/mindshoresl/challenge/issues) en este repositorio. Hacer buenas preguntas es una habilidad que valoramos mucho.
+The container runtime will build matching binaries and expose public address maps:
+* 🌐 Client Interface: http://localhost:80
+* ⚡ Web API Service: http://localhost:5100
+* 🗄️ Database Instance: localhost:5432
 
-También podés escribirnos a **talent@mindshore.io**.
+### Database Seeding Mechanism
+You do not need to execute separate database migration tools or trigger standalone script paths. Upon container initialization, DbInitializer.cs checks table structural states, automatically pushes pending model migrations, and seeds standard default telemetry records to enable testing straight out of the box.
 
-## Sobre MindShore
+---
 
-Somos una empresa de tecnología con presencia en mas de 12 países. Trabajamos en proyectos de Data & Analytics, Software Engineering, ERP/CRM e IA aplicada para clientes globales.
+## 📖 API Endpoints Overview
 
-Más info en [mindshore.io](https://mindshore.io/) y nuestro [LinkedIn](https://www.linkedin.com/company/mindshore)
+### Authentication
+* POST /api/auth/register - Instantiate a new researcher account
+* POST /api/auth/login - Validate credentials and distribute signed secure JWT tokens
 
+### Cosmic Data Gateway
+* GET /api/nasa/search - Internal proxy querying sanitized NASA parameters
 
-**Buena suerte. Esperamos ver tu talento.**
+### Collection & Tag Management
+* GET /api/collection - Fetch specialized albums owned by the authenticated explorer
+* POST /api/collection - Create a custom themed storage folder
+* POST /api/collection/media/:mediaId/tags - Append relational tags to specific images
+
+---
+
+## 🔐 Security Features
+
+* ✅ Cryptographic Password Sealing – Work-factored BCrypt password encryption blocks.
+* ✅ JWT Pipeline Tokens – Secure cryptographically-signed authorization state tracking.
+* ✅ API Rate Limiting Enforcement – Configured with a FixedWindowLimiter responding with standard 429 Too Many Requests when transaction thresholds are violated.
+* ✅ CORS Pipeline Sandboxing – Explicitly restricted cross-origin policies binding production network interfaces securely.
+
+---
+
+## 🔄 Development Workflow
+
+### Frontend Execution
+* Vite compilation supporting rapid Hot Module Replacement (HMR).
+* Modular CSS theme context and state reactive size adaptations.
+* Unit testing processes managed through custom Vitest configuration roots.
+
+### Backend Execution
+* Domain modeling backed by decoupled Service classes.
+* Automatic Entity Framework schema mapping pipelines.
+* Unit testing verification targets powered via standard xUnit.
+
+---
+
+## 💻 Environment Variables
+
+### Root Operational .env Blueprint
+NASA_API_KEY=your_secret_nasa_api_key_here
+OPENAI_API_KEY=your_secret_openai_api_key_here
+
+### Frontend Configuration
+Frontend connectivity bridges seamlessly via Axios instances targeting http://localhost:5100 as the isolated API network container route.
+
+---
+
+## 🎨 Design Decisions & Trade-offs
+
+### Architectural Selections: State-Driven Responsive Width Monitors vs Standard Media Queries
+* The Choice: The layout viewports use runtime state-monitored window tracking parameters (window.innerWidth) in place of conventional CSS media query sheets.
+* The Trade-off: While CSS sheets parse natively through lower rendering layers, maintaining mobile boundaries inside state arrays allowed the engine to dynamically switch Lucide icon properties, modify conditional flex orientations, and adjust grid layout counts immediately based on changing viewports without polluting global style registries.
+
+### Environment Contexts: Retaining Development Mode Scopes Inside Containers
+* The Choice: The backend docker cluster explicitly forces a development scoping variable configuration.
+* The Trade-off: Exposing development configurations retains OpenApi endpoints alive inside the production runtime container. While a traditional production environment disables documentation routes to minimize attack surfaces, maintaining this access profile allows engineering evaluators to directly audit active endpoints via JSON schema files without compiling source branches locally.
+
+---
+
+## 📦 Key Dependencies
+
+### Frontend (package.json)
+{
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^6.22.3",
+    "axios": "^1.6.8",
+    "lucide-react": "^0.363.0"
+  }
+}
+
+### Backend (SpaceExplorer.API.csproj)
+<ItemGroup>
+  <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" />
+  <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+</ItemGroup>
+
+---
+
+## 📚 Component Architecture
+
+Data pipelines route seamlessly from user actions down to data access points:
+
+1. Viewports prompt actions triggering internal handlers.
+2. Form fields or item arrays validate inputs matching strict TypeScript Type schemas.
+3. Network queries bridge to the target container API via Axios endpoints.
+4. The backend evaluates transaction thresholds through Rate Limiting middlewares before querying the PostgreSQL layer.
+
+---
+
+## 🔮 What I Would Do With More Time
+
+Given extended development cycles to transform this proof-of-concept into a resilient production software platform, engineering resources would target the following optimizations:
+
+### 1. Unified Component Componentization (<MediaCard /> Redesign)
+The client current presents repeating card implementations across different operational files like SearchPage.tsx, CollectionsPage.tsx, and ComparisonPage.tsx. Restructuring these views to share a single, configurable atom component like <MediaCard /> would eliminate template layout duplication, solidify visual parity, and condense future style refinement efforts to a singular maintenance target.
+
+### 2. Implementation of a Centralized TypeScript Type Dictionary
+Rather than managing local interface block configurations within individual directory layouts, introducing an isolated /src/types/cosmic.types.ts type module layer would allow the client app to declare immutable, enterprise-grade data model contracts for User, Collection, and MediaItem.
+
+### 3. Production Deployment & Continuous Integration Pipeline
+While the local orchestrator relies successfully on multi-stage docker setups, moving toward actual live operations would warrant setting up a robust CI/CD workflow via GitHub Actions to automate image publication to Amazon ECR or Docker Hub. Transitioning from plain Docker Compose to AWS ECS (Elastic Container Service) or Kubernetes (EKS) would provide granular multi-zone cluster scaling, automated load balancing via AWS ALB, secure environment key wrapping through AWS Secrets Manager, and persistent isolated connection networks safeguarding the PostgreSQL engine from unauthorized internet paths.
+
+---
+
+## 📄 License
+
+This repository is distributed as open-source software under the terms of the MIT License.
+
+Made by [Juan Gomez](https://github.com/Juansegomezn)
