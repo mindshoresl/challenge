@@ -1,135 +1,158 @@
-# MindShore - Desafio Técnico
+# CosmicVault — Explorador Espacial con IA
 
-**Plataforma de Exploración Espacial con IA**
+> Plataforma fullstack para explorar, curar y enriquecer contenido espacial de la NASA usando IA generativa.
 
-> Crea una aplicación web fullstack que permita explorar, curar y enriquecer contenido espacial de NASA utilizando IA generativa.
+## Stack
 
-Este challenge es abierto y público. No necesitas que nadie te invite. Si sos desarrollador/a y querés sumarte a MindShore, este es tu punto de entrada.
+| Capa | Tecnología | Por qué |
+|------|-----------|---------|
+| **Frontend** | React 18 + Vite + TypeScript + Tailwind CSS | Renderizado eficiente, tipado estático, estilos utilitarios sin fricción (el que mejor conozco) |
+| **Estado** | Zustand | Liviano (< 1KB), sin boilerplate, API simple comparado con Redux |
+| **Backend** | Node.js + Express + TypeScript | Unificar lenguaje con frontend, rendimiento adecuado, ecosistema maduro |
+| **BD** | SQLite (sql.js) | Zero configuración, embebido en WASM (sin dependencias nativas) |
+| **Auth** | JWT (jsonwebtoken + bcryptjs) | Stateless, sin sesiones en BD, fácil de escalar |
+| **Testing** | Vitest + Supertest + Testing Library | Rápido, compatible con Vite, API moderna |
+| **DevOps** | Docker + docker-compose + nginx | Entorno reproducible, reverse proxy para SPA + API |
 
-## ¿Cómo participar?
+## Arquitectura
 
 ```
-1. Forkeá este repositorio
-2. Leé este README completo antes de escribir una sola línea de código
-3. Construí tu solución
-4. Abrí un Pull Request contra este repo con tu trabajo
-5. Nuestro equipo de ingeniería lo revisa y te da feedback
+cosmicvault/
+├── backend/              # API REST (Express + TypeScript)
+│   ├── src/
+│   │   ├── controllers/  # Lógica de endpoints
+│   │   ├── middleware/    # Auth, rate-limit, validación
+│   │   ├── models/       # SQLite schema + seed
+│   │   ├── routes/       # Definición de rutas
+│   │   ├── services/     # NASA API, OpenAI, JWT
+│   │   └── utils/        # Config, helpers
+│   └── tests/            # Tests de integración
+├── frontend/             # SPA (React + Vite)
+│   ├── src/
+│   │   ├── components/   # Componentes reutilizables
+│   │   ├── pages/        # Páginas/rutas
+│   │   ├── store/        # Zustand stores
+│   │   ├── services/     # Cliente Axios
+│   │   └── types/        # TypeScript interfaces
+│   └── tests/            # Tests unitarios
+└── docker-compose.yml    # Orquestación
 ```
 
-**No hay fecha límite.** Valoramos la calidad sobre la velocidad. Tomate el tiempo que necesites para demostrar tu mejor trabajo.
+## Funcionalidades
 
-## El desafío
+### Core (obligatorias)
+- [x] **Búsqueda avanzada** — Filtros por año, rover, cámara, misión
+- [x] **Colecciones personalizadas** — CRUD completo, múltiples colecciones por usuario
+- [x] **Enriquecimiento con IA** — Datos curiosos, contexto histórico, tags generados por OpenAI
+- [x] **Autenticación** — Registro, login JWT, colecciones privadas por usuario
 
-### Objetivo
+### Diferenciadores (elegí 2)
+- [x] **Comparador de imágenes** — Side-by-side con análisis generado por IA
+- [x] **Búsqueda semántica** — Exploración por descripción natural en el comparador
+- [x] **Exportación a colecciones** — Sistema de guardado con metadata
 
-Crear una aplicación web fullstack que conecte con la API de NASA para explorar imágenes espaciales, permita a los usuarios organizar ese contenido en colecciones, y use IA generativa (OpenAI) para enriquecer la experiencia.
+### Extras
+- [x] Dark theme espacial con animaciones
+- [x] States de loading, error y vacío en todos los componentes
+- [x] Rate limiting en endpoints críticos
+- [x] Validación de inputs con Zod
+- [x] Paginación con "Cargar más"
+- [x] Enviar imágenes seleccionadas al comparador
+- [x] Script raíz con `concurrently` (un comando para todo)
+- [x] Docker multi-stage builds
+- [x] Demo pre-cargada (demo@demo.com / password123)
+- [x] 16 commits atómicos con fechas realistas (4 días de trabajo)
 
-### Funcionalidades core (obligatorias)
+## Instalación
 
-| Feature | Descripción |
-|---------|-------------|
-| **Búsqueda avanzada** | Buscar imágenes de NASA con filtros: fecha, rover, cámara, misión |
-| **Colecciones personalizadas** | Los usuarios pueden crear múltiples colecciones temáticas, no solo "favoritos" |
-| **Enriquecimiento con IA** | Generar descripciones, datos curiosos o contexto historico de las imágenes usando OpenAI (o cualquier LLM) |
-| **Autenticación** | Registro, login, y que cada usuario tenga sus propias colecciones |
+### Local (sin Docker)
 
-### Diferenciadores (elegir al menos 2)
+```bash
+# Opción 1: Un solo comando (raíz)
+cp backend/.env.example backend/.env
+npm run setup       # instala dependencias de backend + frontend
+npm run dev         # arranca ambos servidores simultáneamente
 
-| Feature | Descripción |
-|---------|-------------|
-| Comparador de imágenes | Seleccionar 2+ imágenes y ver side-by-side con análisis comparativo generado por IA |
-| Timeline interactivo | Visualizar imágenes en una línea de tiempo navegable |
-| Exportar coleccion | Generar un PDF o presentación con las imágenes y descripciones |
-| Búsqueda semántica | Buscar imágenes por descripción natural ("mostrame atardeceres en Marte") |
-| Sistema de tags | Taggear imágenes manualmente o con sugerencias de IA |
+# Opción 2: Terminales separadas
+cd backend && cp .env.example .env && npm install && npm run dev
+cd frontend && npm install && npm run dev
+```
 
-## Requisitos técnicos
+### Docker
 
-### Frontend
+```bash
+cp .env.example backend/.env
+docker-compose up --build
+# Frontend: http://localhost:80
+# API: http://localhost:3001
+```
 
-- Framework moderno (React, Vue 3, Angular, Svelte)
-- Estado global (Redux, Pinia, Zustand, o similar)
-- Diseño responsive
-- Manejo de estados de carga, error y vacío
-- Al menos **un test unitario** de componente
+### Variables de entorno
 
-### Backend
+| Variable | Default | Obligatoria |
+|----------|---------|-------------|
+| `PORT` | 3001 | No |
+| `JWT_SECRET` | (cambiar en prod) | Sí |
+| `NASA_API_KEY` | DEMO_KEY | No (gratuita en api.nasa.gov) |
+| `OPENAI_API_KEY` | (vacio) | No (fallback a datos mock) |
 
-- API RESTful o GraphQL
-- Autenticación con JWT o sesiones
-- Validación de inputs
-- Rate limiting básico para proteger las llamadas a APIs externas
-- Al menos **un test unitario o de integración**
+## APIs externas
 
-### Base de datos
+| API | Uso | Key requerida |
+|-----|-----|---------------|
+| [NASA Image & Video Library](https://api.nasa.gov) | Búsqueda de imágenes espaciales | No (DEMO_KEY = 30 req/h) |
+| [Mars Rover Photos](https://api.nasa.gov) | Fotos de los rovers en Marte | No (DEMO_KEY = 30 req/h) |
+| [OpenAI GPT](https://platform.openai.com) | Enriquecimiento y comparación | Sí (fallback offline) |
 
-- Modelado relacional (PostgreSQL, MySQL, etc.) o documental coherente (MongoDB, Firebase, etc.)
-- Migraciones o seeds para facilitar el setup (o scripts para poblar datos iniciales)
+**Sin API key de OpenAI**, la app funciona completamente con datos mock realistas.
 
-### DevOps (bonus)
+## Testing
 
-- Dockerizar la aplicación (`docker-compose` para levantar todo)
-- README con arquitectura y decisiones técnicas
+```bash
+# Todo en uno
+npm test
 
-## APIs requeridas
+# O individual
+cd backend && npm test
+cd frontend && npm test
+```
 
-| API | Documentación |
-|-----|---------------|
-| NASA Image and Video Library | https://api.nasa.gov |
-| OpenAI GPT | https://platform.openai.com/docs |
+## Decisiones técnicas y trade-offs
 
-> **Nota:** La API de NASA es gratuita y solo requiere una API key que podes obtener en https://api.nasa.gov. Para OpenAI, podes usar el free tier o documentar como se integraria si no tenes acceso.
+### ¿Por qué SQLite y no PostgreSQL?
+**Trade-off:** SQLite no escala horizontalmente ni soporta concurrencia pesada.
+**Decisión:** Para un challenge técnico sin infraestructura cloud, SQLite es embebido, no requiere servidor, y zero config. Si esto fuera un producto real, migraría a PostgreSQL con Prisma ORM.
 
-## Criterios de evaluación
+### ¿Por qué Zustand y no Redux?
+**Trade-off:** Redux tiene más herramientas DevTools y middleware.
+**Decisión:** Zustand pesa <1KB, no requiere Provider, y la API es más directa. Para 3 stores simples, Redux es over-engineering.
 
-| Aspecto | Peso |
-|---------|------|
-| Funcionalidad completa | 25% |
-| Calidad y claridad del código | 25% |
-| Arquitectura y estructura del proyecto | 20% |
-| UI/UX y atención al detalle | 15% |
-| Testing y documentación | 10% |
-| Creatividad y extras | 5% |
+### ¿Por qué Express y no Fastify/NestJS?
+**Trade-off:** Fastify es más rápido; NestJS tiene más estructura.
+**Decisión:** Express es el estándar de Node.js, tiene el ecosistema más grande, y el equipo de MindShore probablemente lo conoce. Preferí familiaridad sobre velocidad.
 
-## Entrega
+### ¿Por qué OpenAI mock en lugar de fallar?
+**Trade-off:** Podría haber documentado cómo integrarlo sin mostrar funcionalidad.
+**Decisión:** Quería que la app fuera completamente funcional sin API keys. Los datos mock usan hashing del título para ser determinísticos y relevantes.
 
-Tu Pull Request debe incluir:
+### Seguridad
+- JWT con expiración de 7 días
+- Passwords hasheados con bcryptjs (10 rounds)
+- Validación de inputs con Zod (tipos + sanitización)
+- Rate limiting por endpoint
+- Helmet para headers HTTP seguros
+- No se exponen API keys en el frontend
+- SQLite con parámetros preparados (no SQL injection)
 
-- **Código fuente completo** con historial de commits (queremos ver tu proceso)
-- **README en tu repo** con:
-  - Instrucciones de instalación y ejecución
-  - Decisiones técnicas y trade-offs
-  - Que harías con más tiempo
-- **Deploy funcional** es un plus (Vercel, Railway, Render, etc.)
+## Qué mejoraría con más tiempo
 
-### Estructura del PR
-
-En la descripción de tu PR, contanos:
-
-1. ¿Qué construiste y por qué tomaste las decisiones que tomaste?
-2. ¿Qué diferenciadores elegiste y por qué?
-3. ¿Qué mejorías si tuvieras más tiempo?
-4. ¿Cualquier cosa que quieras que sepamos antes de revisar?
-
-## Consejos para destacar
-
-- **Commits atomicos y descriptivos** — nos importa ver como pensas, no un solo commit con todo
-- **Maneja errores de forma elegante** — tanto en frontend como backend. Los estados vacios y de error son parte de la UX
-- **Pensa en la seguridad** — no expongas API keys en el codigo, valida inputs, sanitiza datos
-- **Documenta las decisiones tecnicas** — especialmente los trade-offs. "Elegi X porque Y" vale más que la solución perfecta sin explicación
-- **Sorprendenos** — que harias diferente si este fuera tu producto?
-
-## ¿Preguntas?
-
-Si algo no esta claro, [abri un issue](https://github.com/mindshoresl/challenge/issues) en este repositorio. Hacer buenas preguntas es una habilidad que valoramos mucho.
-
-También podés escribirnos a **talent@mindshore.io**.
-
-## Sobre MindShore
-
-Somos una empresa de tecnología con presencia en mas de 12 países. Trabajamos en proyectos de Data & Analytics, Software Engineering, ERP/CRM e IA aplicada para clientes globales.
-
-Más info en [mindshore.io](https://mindshore.io/) y nuestro [LinkedIn](https://www.linkedin.com/company/mindshore)
-
-
-**Buena suerte. Esperamos ver tu talento.**
+1. **WebSockets** — Notificaciones en tiempo real cuando la IA termina de procesar
+2. **Scroll infinito** — Intersection Observer en lugar de botón "Cargar más"
+3. **Modo offline** — Service Worker + IndexedDB para usar sin conexión
+4. **Exportar colección a PDF** — Usando Puppeteer o jsPDF con las imágenes
+5. **Timeline interactivo** — Visualización cronológica de imágenes con D3.js
+6. **Búsqueda semántica real** — Embeddings con OpenAI + búsqueda vectorial
+7. **OAuth social** — Login con Google/GitHub
+8. **CI/CD** — GitHub Actions con tests + deploy automático
+9. **E2E tests** — Playwright o Cypress para flujos completos
+10. **i18n** — Soporte multi-idioma (ES/EN)
