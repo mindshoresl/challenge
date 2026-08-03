@@ -58,6 +58,7 @@ Space Explorer is a full-featured space curation network built as an advanced im
 ---
 
 ## 📁 Project Structure
+```
 challenge/
 ├── frontend/                 # React 19 TypeScript client application
 │   ├── src/
@@ -111,6 +112,7 @@ challenge/
 │   │   └── DbInitializer.cs     # Automatic production database seeding engine
 │   └── Services/
 └── SpaceExplorer.Tests/         # Backend xUnit testing target suites
+```
 
 ---
 
