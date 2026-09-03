@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 4%;
+    --foreground: 213 36% 94%;
+    --card: 220 38% 9%;
+    --card-foreground: 213 36% 94%;
+    --popover: 220 38% 9%;
+    --popover-foreground: 213 36% 94%;
+    --primary: 31 94% 61%;
+    --primary-foreground: 222 47% 6%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 213 36% 94%;
+    --muted: 217 33% 17%;
+    --muted-foreground: 218 16% 66%;
+    --accent: 188 69% 54%;
+    --accent-foreground: 222 47% 6%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217 28% 19%;
+    --input: 217 28% 19%;
+    --ring: 188 69% 54%;
+    --radius: 0.625rem;
+  }
+
+  html {
+    background: hsl(var(--background));
+  }
+
+  body {
+    position: relative;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background:
+      radial-gradient(circle at 67% 10%, rgba(56, 198, 220, 0.06), transparent 22%),
+      linear-gradient(135deg, #04070d 0%, #07101d 52%, #03050a 100%);
+    color: hsl(var(--foreground));
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
+  }
+
+  body::before {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px),
+      radial-gradient(circle at 70% 18%, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px),
+      radial-gradient(circle at 88% 68%, rgba(56, 198, 220, 0.16) 0 1px, transparent 1px),
+      radial-gradient(circle at 35% 80%, rgba(255, 255, 255, 0.10) 0 1px, transparent 1px),
+      linear-gradient(135deg, rgba(3, 5, 10, 0.82), rgba(7, 16, 29, 0.88));
+    background-size:
+      180px 180px,
+      260px 260px,
+      320px 320px,
+      220px 220px,
+      cover;
+    content: "";
+    pointer-events: none;
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  ::selection {
+    background: rgba(249, 160, 63, 0.45);
+    color: #fff;
+  }
+}
+
+@layer components {
+  .cosmara-scrollbar {
+    scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+
+  .cosmara-scrollbar::-webkit-scrollbar {
+    height: 7px;
+    width: 7px;
+  }
+
+  .cosmara-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .cosmara-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.26);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+  }
+
+  .cosmara-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(56, 198, 220, 0.42);
+    background-clip: padding-box;
+  }
+
+  .cosmara-control {
+    @apply h-10 w-full rounded-md border border-white/10 bg-space-panel px-3 text-sm text-white shadow-inner shadow-black/20 outline-none transition-colors placeholder:text-muted-foreground focus:border-space-cyan focus:ring-1 focus:ring-space-cyan/70 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cosmara-date {
+    color-scheme: dark;
+    min-width: 0;
+  }
+
+  .cosmara-date::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
+
+  .cosmara-fade-in {
+    animation: cosmara-fade-in 0.4s ease-out both;
+  }
+
+  .cosmara-float {
+    animation: cosmara-float 3s ease-in-out infinite;
+  }
+
+  .cosmara-shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.04) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: cosmara-shimmer 1.8s ease-in-out infinite;
+  }
+
+  .cosmara-glow-cyan {
+    box-shadow: 0 0 24px -4px rgba(56, 198, 220, 0.15);
+  }
+
+  .cosmara-glow-orange {
+    box-shadow: 0 0 24px -4px rgba(249, 160, 63, 0.15);
+  }
+
+  .cosmara-mobile-nav {
+    @apply fixed inset-x-0 bottom-0 z-50 flex items-center justify-around border-t border-white/10 bg-space-shell/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden;
+    height: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+
+  .cosmara-mobile-overlay {
+    @apply fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm;
+    animation: cosmara-fade-in 0.2s ease-out both;
+  }
+
+  .cosmara-mobile-drawer {
+    @apply fixed left-0 top-0 z-[60] w-[min(22rem,86vw)] border-r border-white/10 bg-space-shell;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    animation: cosmara-slide-in-left 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .cosmara-mobile-inspector-overlay {
+    @apply fixed inset-0 z-[65] bg-black/60 backdrop-blur-sm lg:hidden;
+    animation: cosmara-fade-in 0.18s ease-out both;
+  }
+
+  .cosmara-mobile-inspector {
+    @apply fixed inset-x-0 z-[70] overflow-hidden rounded-t-2xl border-t border-white/10 bg-space-shell shadow-2xl shadow-black/50 lg:hidden;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom));
+    max-height: min(78dvh, 46rem);
+    animation: cosmara-slide-in-bottom 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes cosmara-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cosmara-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes cosmara-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes cosmara-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cosmara-slide-in-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
