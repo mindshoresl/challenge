@@ -1,0 +1,22 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Guarda versiones exactas al agregar dependencias.
+saveExact: true
+
+# Paquetes autorizados a ejecutar scripts de instalación.
+allowBuilds:
+  # Argon2id: trae binarios precompilados y compila solo si no hay uno para la plataforma.
+  argon2: true
+  '@swc/core': true
+  '@prisma/engines': true
+  prisma: true
+  # Solo copia un service worker que no usamos: los tests corren en Node.
+  msw: false
+
+# Versiones forzadas en dependencias transitivas.
+overrides:
+  # GHSA-7589-6fvf-x4pw (ReDoS): @prisma/config 7.10.1 fija effect 3.20.0.
+  # Quitar cuando Prisma traiga effect 3.22.1 o superior.
+  '@prisma/config>effect': 3.22.1

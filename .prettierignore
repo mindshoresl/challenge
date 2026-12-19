@@ -1,0 +1,8 @@
+dist/
+coverage/
+test-results/
+generated/
+pnpm-lock.yaml
+docs/
+README.md
+*.local.md

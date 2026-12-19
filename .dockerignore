@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/coverage
+**/generated
+**/*.log
+.git
+.env
+.env.*
+docs
+*.local.md

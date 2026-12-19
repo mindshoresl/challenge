@@ -1,0 +1,319 @@
+@import 'tailwindcss';
+
+/*
+ * Fonts served from the project: the content policy allows no CDN.
+ * Both are OFL. The licences are next to the files, in `public/fonts`.
+ */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk-latin-wght.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  src: url('/fonts/unbounded-latin-wght.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Design tokens. Components use these names, never raw colours. The `o-` prefix stands for
+ * Órbita. `static` keeps every variable in the CSS, because the home reads some from script.
+ */
+@theme static {
+  /* Deep blue space, from the darkest background to the brightest text. */
+  --color-o-void: #02050f;
+  --color-o-canvas: #050b1f;
+  --color-o-surface: #0b1636;
+  --color-o-raised: #13224d;
+  --color-o-line: #1c2b57;
+  /* Border of the controls: 3.8:1 against the surface (WCAG 1.4.11 asks for 3:1). */
+  --color-o-field: #5a72b0;
+  --color-o-muted: #9db0d8;
+  --color-o-ink: #eaf0ff;
+  --color-o-accent: #3fb6ff;
+  --color-o-accent-strong: #8fd3ff;
+  --color-o-nebula: #8c7cff;
+  --color-o-flare: #ffd88a;
+  --color-o-danger: #ff8a8a;
+  --color-o-danger-strong: #ffb3b3;
+
+  --font-sans:
+    'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Unbounded', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+  --spacing: 0.25rem;
+  --container-page: 100rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.75rem;
+
+  --shadow-o-card: 0 24px 60px -28px rgb(0 0 0 / 0.85);
+
+  --ease-orbit: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-appear: appear 200ms ease-out;
+  --animate-o-enter: o-enter 450ms var(--ease-orbit) both;
+  --animate-o-pop: o-pop 260ms var(--ease-orbit) both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Movement only: text never goes through low contrast while it arrives. */
+  @keyframes o-enter {
+    from {
+      transform: translateY(10px);
+    }
+  }
+
+  @keyframes o-pop {
+    from {
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: var(--color-o-canvas);
+  }
+
+  body {
+    @apply bg-o-canvas text-o-ink font-sans antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline-o-accent outline-2 outline-offset-2;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-o-accent) 40%, transparent);
+  }
+
+  /*
+   * Everything that can be clicked says so with the pointer. Tailwind 4 leaves buttons with the
+   * default cursor; a disabled control keeps its own (`disabled:cursor-not-allowed`).
+   */
+  a[href],
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='range']:not(:disabled),
+  input[type='file']:not(:disabled),
+  label:has(input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+/* The width of every screen: wide, with side room that grows with the window. */
+@utility page-shell {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 4rem);
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-o-accent);
+}
+
+/* Soft light at the top of a screen. Decoration only. */
+@utility o-aurora {
+  background:
+    radial-gradient(
+      50rem 30rem at 85% -10%,
+      color-mix(in srgb, var(--color-o-nebula) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      45rem 28rem at 0% 0%,
+      color-mix(in srgb, var(--color-o-accent) 12%, transparent),
+      transparent 70%
+    );
+}
+
+/* Loading placeholder. It stands still for whoever asks for less movement. */
+@utility o-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--color-o-surface) 35%,
+    var(--color-o-raised) 50%,
+    var(--color-o-surface) 65%
+  );
+  background-size: 300% 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: o-shimmer 1.4s linear infinite;
+  }
+}
+
+/* A wait without a known length, such as generating a PDF. */
+@utility o-progress {
+  position: relative;
+  overflow: hidden;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--color-o-line);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 40%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-o-accent), var(--color-o-nebula));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: o-progress 1.2s var(--ease-orbit) infinite;
+    }
+  }
+}
+
+/* A field of stars. Decoration only, always behind `aria-hidden` elements. */
+@utility o-stars-far {
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, var(--color-o-ink) 50%, transparent 52%),
+    radial-gradient(1px 1px at 37% 72%, var(--color-o-muted) 50%, transparent 52%),
+    radial-gradient(1px 1px at 58% 41%, var(--color-o-ink) 50%, transparent 52%),
+    radial-gradient(1px 1px at 81% 13%, var(--color-o-accent-strong) 50%, transparent 52%),
+    radial-gradient(1px 1px at 91% 66%, var(--color-o-ink) 50%, transparent 52%),
+    radial-gradient(1px 1px at 23% 92%, var(--color-o-muted) 50%, transparent 52%);
+  background-size: 180px 180px;
+}
+
+/* A planet seen from orbit, with its lit edge. */
+@utility o-planet {
+  border-radius: 9999px;
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--color-o-accent) 30%, transparent),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 25%,
+      var(--color-o-raised),
+      var(--color-o-canvas) 55%,
+      var(--color-o-void)
+    );
+  box-shadow:
+    0 -2px 0 0 color-mix(in srgb, var(--color-o-accent-strong) 70%, transparent),
+    0 -30px 120px -10px color-mix(in srgb, var(--color-o-accent) 55%, transparent),
+    inset 0 30px 60px -30px color-mix(in srgb, var(--color-o-accent-strong) 60%, transparent);
+}
+
+@utility skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 60;
+  transform: translateY(-200%);
+  border-radius: 9999px;
+  background-color: var(--color-o-accent);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  color: var(--color-o-canvas);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+@layer components {
+  /* Lines of the home title, revealed from below inside their own mask. */
+  .o-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+
+  .o-line > span {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .o-line > span {
+      animation: o-line-in 1s var(--ease-orbit) both;
+      animation-delay: calc(var(--o-i, 0) * 90ms + 80ms);
+    }
+  }
+
+  /* What Lenis needs, only active on the home, where it runs. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+}
+
+@keyframes o-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes o-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes o-line-in {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

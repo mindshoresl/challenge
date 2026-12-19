@@ -1,0 +1,194 @@
+# Checks every pull request to dev or main. On a push to dev it checks the result of
+# merging dev into main and, only if everything passes, pushes that merge to main.
+# Vercel and Render deploy from main on their own.
+#
+# Every job is limited to the fork, so this file runs nothing in the original
+# repository. The token can only write to the repository where the workflow runs.
+
+name: Promote to main
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+# Pull requests: a new commit cancels the run in progress.
+# Pushes to dev: one run at a time and never cancelled, so each promotion starts
+# from the main the previous one left.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && 'promotion' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  refs:
+    name: Commits to test
+    if: github.repository == 'JoseEnriquez88/challenge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      main: ${{ steps.main.outputs.sha }}
+      dev: ${{ github.sha }}
+      changed: ${{ steps.main.outputs.changed }}
+    steps:
+      # Read once, so the checks and the promotion use the same main.
+      # If dev has the same content as main, for example after merging main into dev,
+      # there is nothing to test or promote and the other jobs are skipped.
+      - name: Read the current main
+        id: main
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          main_tree=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.tree.sha)
+          dev_tree=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq .commit.tree.sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$main_tree" = "$dev_tree" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo 'dev has the same content as main: nothing to test or promote.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    name: Lint, types, tests and build
+    needs: refs
+    if: >-
+      github.repository == 'JoseEnriquez88/challenge' &&
+      (github.event_name == 'pull_request' || needs.refs.outputs.changed == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # On a pull request the default checkout is already the merge with its base.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.refs.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge dev into main
+        if: github.event_name == 'push'
+        env:
+          DEV_SHA: ${{ needs.refs.outputs.dev }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-ff --no-edit -m "Merge branch 'dev' into main" "$DEV_SHA"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm build:contracts
+
+      - run: pnpm --filter @orbita/api exec prisma generate
+
+      # The four steps below are `pnpm check`, split to show which one fails.
+      - name: Lint and format
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+  e2e:
+    name: End to end
+    needs: refs
+    if: >-
+      github.repository == 'JoseEnriquez88/challenge' &&
+      (github.event_name == 'pull_request' || needs.refs.outputs.changed == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.refs.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge dev into main
+        if: github.event_name == 'push'
+        env:
+          DEV_SHA: ${{ needs.refs.outputs.dev }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-ff --no-edit -m "Merge branch 'dev' into main" "$DEV_SHA"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.15.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      # Builds both images and starts an empty database: migrations and seed run every time.
+      - name: End to end tests
+        run: pnpm e2e
+
+      # If the stack did not start, the teardown did not run and the containers are still there.
+      - name: Show the stack logs
+        if: failure()
+        run: docker compose -p orbita-e2e -f docker-compose.yml -f e2e/docker-compose.yml logs --no-color
+
+      - name: Upload screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-test-results
+          path: test-results/
+          retention-days: 7
+
+  promote:
+    name: Merge into main
+    needs: [refs, check, e2e]
+    if: >-
+      github.repository == 'JoseEnriquez88/challenge' &&
+      github.event_name == 'push' &&
+      needs.refs.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.refs.outputs.main }}
+          fetch-depth: 0
+
+      # The same merge the checks tested.
+      - name: Merge dev into main
+        env:
+          DEV_SHA: ${{ needs.refs.outputs.dev }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-ff --no-edit -m "Merge branch 'dev' into main" "$DEV_SHA"
+
+      # Never forced: if main changed after the checks started, the push is rejected
+      # and main stays as it was.
+      - name: Push to main
+        run: git push origin HEAD:refs/heads/main

@@ -1,0 +1,44 @@
+{
+  "library": {
+    "collection": {
+      "items": [
+        {
+          "data": [
+            { "nasa_id": "PIA00001", "title": "Only the required fields", "media_type": "image" }
+          ],
+          "links": [
+            {
+              "href": "https://images-assets.nasa.gov/image/PIA00001/PIA00001~thumb.jpg",
+              "rel": "preview",
+              "render": "image"
+            }
+          ]
+        },
+        { "data": [{ "title": "Invalid: it has no id" }] }
+      ],
+      "metadata": { "total_hits": 2 }
+    }
+  },
+  "curiosity": {
+    "items": [
+      {
+        "imageid": "MINIMAL_CURIOSITY",
+        "https_url": "https://mars.jpl.nasa.gov/msl-raw-images/minimal.jpg"
+      },
+      { "sol": 1 }
+    ],
+    "total": 2
+  },
+  "perseverance": {
+    "images": [
+      {
+        "imageid": "MINIMAL_PERSEVERANCE",
+        "image_files": {
+          "medium": "https://mars.nasa.gov/mars2020-raw-images/minimal_800.jpg"
+        }
+      },
+      { "sol": 1 }
+    ],
+    "total_results": 2
+  }
+}

@@ -1,0 +1,26 @@
+# Applied over the main compose file, as a separate project with its own database.
+# Paths are relative to the repository root, the directory of the first file.
+services:
+  db:
+    # Not reachable from the host, so it does not collide with the local database.
+    ports: !reset []
+
+  api:
+    environment:
+      NODE_OPTIONS: --import=/e2e/fake-nasa.mjs
+      # Never a real provider, whatever .env says.
+      AI_PROVIDER: mock
+      AI_BASE_URL: ''
+      AI_API_KEY: ''
+      AI_MODEL: ''
+      AI_EMBEDDING_MODEL: ''
+      # The tests sign in many times from the same address.
+      RATE_LIMIT_PER_MINUTE: '1000'
+      AUTH_RATE_LIMIT_PER_MINUTE: '1000'
+      NASA_RATE_LIMIT_PER_MINUTE: '1000'
+    volumes:
+      - ./e2e/fake-nasa.mjs:/e2e/fake-nasa.mjs:ro
+
+  web:
+    ports: !override
+      - '127.0.0.1:8081:8080'

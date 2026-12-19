@@ -1,0 +1,39 @@
+{
+  "collection": {
+    "version": "1.1",
+    "items": [
+      {
+        "data": [
+          {
+            "center": "JPL",
+            "date_created": "2022-01-25T00:00:00Z",
+            "description": "NASA's Curiosity Mars rover used its Mast Camera, or Mastcam, to capture this scene around a drill hole named \"Edinburgh.\"",
+            "keywords": ["Mars Science Laboratory (MSL)", "Mars"],
+            "media_type": "image",
+            "nasa_id": "PIA25046",
+            "secondary_creator": "NASA/JPL-Caltech/MSSS",
+            "title": "Curiosity Mastcam's View of Edinburgh"
+          }
+        ],
+        "links": [
+          {
+            "href": "https://images-assets.nasa.gov/image/PIA25046/PIA25046~medium.jpg",
+            "rel": "alternate",
+            "render": "image"
+          },
+          {
+            "href": "https://images-assets.nasa.gov/image/PIA25046/PIA25046~thumb.jpg",
+            "rel": "preview",
+            "render": "image"
+          },
+          {
+            "href": "https://images-assets.nasa.gov/image/PIA25046/PIA25046~orig.jpg",
+            "rel": "canonical",
+            "render": "image"
+          }
+        ]
+      }
+    ],
+    "metadata": { "total_hits": 1 }
+  }
+}

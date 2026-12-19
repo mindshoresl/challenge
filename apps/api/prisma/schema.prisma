@@ -1,0 +1,187 @@
+// Each phase adds only the tables it needs, in its own migration.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/database/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  displayName   String
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+  collections   Collection[]
+  tags          Tag[]
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String
+  /// SHA-256 of the token. The token itself is never stored.
+  tokenHash String    @unique
+  /// Every rotation keeps the family, so reuse can revoke the whole chain.
+  familyId  String
+  expiresAt DateTime
+  rotatedAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+enum ImageSource {
+  LIBRARY
+  MARS_RAW
+}
+
+/// Metadata of the images seen in searches. Only URLs are stored, never files.
+model Image {
+  id          String      @id @default(uuid())
+  source      ImageSource
+  sourceId    String
+  title       String
+  description String?
+  takenAt     DateTime?
+  mission     String?
+  rover       String?
+  camera      String?
+  sol         Int?
+  thumbUrl    String
+  mediumUrl   String
+  originalUrl String
+  credit      String?
+  keywords    String[]    @default([])
+
+  collectionItems CollectionItem[]
+  enrichments     ImageEnrichment[]
+  embedding       ImageEmbedding?
+  tags            ImageTag[]
+
+  @@unique([source, sourceId])
+}
+
+/// Vector of the text of an image, to search by meaning. Read and written with SQL only,
+/// in `semantic-search.repository.ts`.
+model ImageEmbedding {
+  imageId     String                    @id
+  embedding   Unsupported("vector(768)")
+  model       String
+  /// SHA-256 of the embedded text.
+  contentHash String
+  image       Image                     @relation(fields: [imageId], references: [id], onDelete: Cascade)
+}
+
+/// Text written by the AI about an image. It depends only on the image, so users share it.
+model ImageEnrichment {
+  id            String   @id @default(uuid())
+  imageId       String
+  locale        String
+  content       Json
+  model         String
+  promptVersion String
+  createdAt     DateTime @default(now())
+  image         Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@unique([imageId, locale, promptVersion, model])
+}
+
+/// Comparative analysis of a set of images. Like enrichments, users share it.
+model Comparison {
+  id            String   @id @default(uuid())
+  /// Sorted image ids joined by commas: the order of the request does not matter.
+  imageSetKey   String
+  content       Json
+  model         String
+  promptVersion String
+  createdAt     DateTime @default(now())
+
+  @@unique([imageSetKey, promptVersion, model])
+}
+
+model SearchCache {
+  key       String   @id
+  imageIds  String[] @default([])
+  total     Int
+  fetchedAt DateTime
+  expiresAt DateTime
+
+  @@index([fetchedAt])
+}
+
+model Collection {
+  id          String           @id @default(uuid())
+  userId      String
+  name        String
+  description String           @default("")
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       CollectionItem[]
+  exhibition  Exhibition?
+
+  @@unique([userId, name])
+}
+
+model CollectionItem {
+  collectionId String
+  imageId      String
+  note         String     @default("")
+  /// Contiguous inside a collection, starting at zero.
+  position     Int
+  addedAt      DateTime   @default(now())
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  image        Image      @relation(fields: [imageId], references: [id], onDelete: Restrict)
+
+  @@id([collectionId, imageId])
+  @@index([imageId])
+}
+
+/// Labels of one user. `slug` is the name without capitals or accents, see `tagSlug`.
+model Tag {
+  id     String     @id @default(uuid())
+  userId String
+  name   String
+  slug   String
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  images ImageTag[]
+
+  @@unique([userId, slug])
+}
+
+enum TagOrigin {
+  MANUAL
+  AI
+}
+
+/// The owner is the one of the tag: every query filters through it.
+model ImageTag {
+  tagId   String
+  imageId String
+  origin  TagOrigin
+  tag     Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  image   Image     @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@id([tagId, imageId])
+  @@index([imageId])
+}
+
+/// Public tour published from a collection. `content` is a copy: changing the collection
+/// does not change it. Deleting the collection deletes it.
+model Exhibition {
+  id           String     @id @default(uuid())
+  collectionId String     @unique
+  slug         String     @unique
+  content      Json
+  publishedAt  DateTime
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+}

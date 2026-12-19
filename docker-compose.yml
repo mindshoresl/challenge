@@ -1,0 +1,68 @@
+name: orbita
+
+services:
+  db:
+    # Postgres 18 with pgvector, the same major version as Neon.
+    image: pgvector/pgvector:pg18
+    environment:
+      # Local use only.
+      POSTGRES_USER: orbita
+      POSTGRES_PASSWORD: orbita
+      POSTGRES_DB: orbita
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      # Since Postgres 18 the volume is mounted one level above the data directory.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'orbita', '-d', 'orbita']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      # Fixed on purpose: inside compose the database host is `db`, whatever .env says.
+      DATABASE_URL: postgresql://orbita:orbita@db:5432/orbita
+      DIRECT_URL: postgresql://orbita:orbita@db:5432/orbita
+      PORT: '3000'
+      # Nginx is the only proxy in front of the API.
+      TRUST_PROXY: '1'
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_EMBEDDING_MODEL: ${AI_EMBEDDING_MODEL:-}
+      # Without the colon, so an empty value stays empty.
+      AI_REASONING_EFFORT: ${AI_REASONING_EFFORT-low}
+      # Local use only. Production values live in the Render panel.
+      JWT_SECRET: solo-para-docker-local-no-usar-en-produccion
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db-data:

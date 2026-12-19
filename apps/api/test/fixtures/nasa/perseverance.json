@@ -1,0 +1,40 @@
+{
+  "images": [
+    {
+      "sol": 1000,
+      "imageid": "ZL0_1000_0755729038_894ECM_N0474404ZCAM07114_1100LMJ",
+      "camera": { "instrument": "MCZ_LEFT" },
+      "image_files": {
+        "small": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL0_1000_0755729038_894ECM_N0474404ZCAM07114_1100LMJ01_320.jpg",
+        "medium": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL0_1000_0755729038_894ECM_N0474404ZCAM07114_1100LMJ01_800.jpg",
+        "large": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL0_1000_0755729038_894ECM_N0474404ZCAM07114_1100LMJ01_1200.jpg",
+        "full_res": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL0_1000_0755729038_894ECM_N0474404ZCAM07114_1100LMJ01.png"
+      },
+      "caption": "NASA's Mars Perseverance rover acquired this image using its Left Mastcam-Z camera.",
+      "credit": "NASA/JPL-Caltech/ASU",
+      "date_taken_utc": "2023-12-13T08:58:38.087",
+      "title": "Mars Perseverance Sol 1000: Left Mastcam-Z Camera"
+    },
+    {
+      "sol": 1000,
+      "imageid": "ZL7_1000_0755728916_848ECM_N0474404ZCAM01018_0340LMJ",
+      "camera": { "instrument": "MCZ_LEFT" },
+      "image_files": {
+        "small": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL7_1000_0755728916_848ECM_N0474404ZCAM01018_0340LMJ01_320.jpg",
+        "medium": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL7_1000_0755728916_848ECM_N0474404ZCAM01018_0340LMJ01_800.jpg",
+        "large": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL7_1000_0755728916_848ECM_N0474404ZCAM01018_0340LMJ01_1200.jpg",
+        "full_res": "https://mars.nasa.gov/mars2020-raw-images/pub/ods/surface/sol/01000/ids/edr/browse/zcam/ZL7_1000_0755728916_848ECM_N0474404ZCAM01018_0340LMJ01.png"
+      },
+      "caption": "NASA's Mars Perseverance rover acquired this image using its Left Mastcam-Z camera.",
+      "credit": "NASA/JPL-Caltech/ASU",
+      "date_taken_utc": "2023-12-13T08:55:23.093",
+      "title": "Mars Perseverance Sol 1000: Left Mastcam-Z Camera"
+    }
+  ],
+  "per_page": "5",
+  "total_results": 151,
+  "type": "mars2020-images-list-1.1",
+  "page": 0,
+  "mission": "mars2020",
+  "total_images": 1059470
+}

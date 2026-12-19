@@ -1,135 +1,191 @@
-# MindShore - Desafio Técnico
+# Órbita
 
-**Plataforma de Exploración Espacial con IA**
+Aplicación web para explorar imágenes espaciales de la NASA, organizarlas en colecciones y enriquecerlas con inteligencia artificial. Responde al reto técnico de MindShore, «Plataforma de Exploración Espacial con IA».
 
-> Crea una aplicación web fullstack que permita explorar, curar y enriquecer contenido espacial de NASA utilizando IA generativa.
+- **Aplicación:** https://challenge-orbita-mindshore.vercel.app
+- **Manual de uso:** https://challenge-orbita-mindshore.vercel.app/manual
 
-Este challenge es abierto y público. No necesitas que nadie te invite. Si sos desarrollador/a y querés sumarte a MindShore, este es tu punto de entrada.
+La aplicación publicada usa planes gratuitos. Tras 15 minutos sin tráfico la API se duerme y la primera petición puede tardar cerca de un minuto; la aplicación lo avisa y reintenta sola.
 
-## ¿Cómo participar?
+## Cómo se usa
+
+El [manual](https://challenge-orbita-mindshore.vercel.app/manual) explica paso a paso cómo registrarse, buscar, guardar, comparar, etiquetar, exportar y publicar. En local está en http://localhost:8080/manual.
+
+Buscar, ver el detalle de una imagen y pedir su contexto con IA no requieren cuenta. Para guardar en colecciones, etiquetar, comparar con IA, exportar y publicar hay que registrarse e iniciar sesión.
+
+## Qué incluye
+
+| Pide el reto | Qué hay |
+|---|---|
+| Búsqueda avanzada | Por texto, misión y años; y, en Marte, por misión (rover), cámara, sol y fecha |
+| Colecciones | Varias por persona, con descripción, notas y orden propio |
+| Enriquecimiento con IA | Resumen, datos curiosos y contexto histórico de cada imagen |
+| Autenticación | Registro, inicio de sesión y colecciones privadas |
+| Diferenciadores (mínimo dos) | Comparador, timeline, exportación a PDF, búsqueda por descripción y tags |
+| Extra | Exhibición: un recorrido público creado a partir de una colección |
+
+## Instalación y ejecución
+
+### Con Docker
+
+No necesita ninguna clave.
+
+```bash
+git clone https://github.com/JoseEnriquez88/challenge.git
+cd challenge
+docker compose up --build
+```
+
+La aplicación queda en http://localhost:8080. Levanta la base de datos, la API y la web, aplica las migraciones y carga el catálogo de la búsqueda por descripción.
+
+Sin clave, la IA responde textos de ejemplo identificados como tales, y la búsqueda por descripción compara palabras, así que conviene escribir en inglés.
+
+### Para desarrollar
+
+Requiere Node 26, pnpm 12 y Docker para la base de datos.
+
+```bash
+pnpm install
+cp .env.example .env        # solo la primera vez
+docker compose up -d db
+pnpm build:contracts        # los contratos compartidos que usan la API y la web
+pnpm db:migrate
+pnpm db:seed
+pnpm dev                    # web en http://localhost:5173
+```
+
+### Variables de entorno
+
+Solo las usa la API; la web no necesita ninguna. Todas están documentadas en [.env.example](.env.example). Las principales:
+
+| Variable | Para qué |
+|---|---|
+| `DATABASE_URL`, `DIRECT_URL` | Conexión de la aplicación y de las migraciones |
+| `JWT_SECRET` | Firma de la sesión. Obligatoria en producción |
+| `AI_PROVIDER` | `mock` (sin clave) u `openai-compatible` |
+| `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, `AI_EMBEDDING_MODEL` | Obligatorias con `openai-compatible` |
+
+Para usar Gemini de verdad, crea una clave gratuita en [Google AI Studio](https://aistudio.google.com), ponla en `AI_API_KEY` y cambia `AI_PROVIDER` a `openai-compatible`. No hace falta ninguna clave de la NASA.
+
+### Pruebas
+
+```bash
+pnpm check   # lint, tipos, pruebas y build
+pnpm e2e     # extremo a extremo, requiere Docker
+```
+
+## Arquitectura
 
 ```
-1. Forkeá este repositorio
-2. Leé este README completo antes de escribir una sola línea de código
-3. Construí tu solución
-4. Abrí un Pull Request contra este repo con tu trabajo
-5. Nuestro equipo de ingeniería lo revisa y te da feedback
+Navegador ──> Vercel o Nginx (web) ── /api ──> API NestJS ──> PostgreSQL + pgvector
+                                                  ├──> NASA y JPL
+                                                  └──> Gemini
 ```
 
-**No hay fecha límite.** Valoramos la calidad sobre la velocidad. Tomate el tiempo que necesites para demostrar tu mejor trabajo.
+Monorepo de pnpm con tres partes: `apps/web` (React, Vite, Redux Toolkit con RTK Query y Tailwind), `apps/api` (NestJS y Prisma) y `packages/contracts` (esquemas de Zod que validan lo mismo en la API y en los formularios).
 
-## El desafío
+La API es un monolito modular con capas: controlador, servicio y repositorio. Solo los servicios externos, la NASA y la IA, tienen puertos y adaptadores, porque son lo que puede cambiar. En la web las importaciones van en un solo sentido (`app`, `pages`, `features`, `shared`) y una funcionalidad no importa a otra: las combina la página. El lint lo comprueba.
 
-### Objetivo
+Cada patrón entra solo si resuelve un problema: Repository para filtrar siempre por dueño, Adapter y Strategy para que fuentes distintas se vean iguales, Factory para elegir el proveedor de IA, caché y single-flight para no repetir llamadas externas. Se descartaron la arquitectura hexagonal completa, CQRS, los microservicios y un repositorio base genérico, porque agregaban archivos o riesgo sin resolver nada de este proyecto.
 
-Crear una aplicación web fullstack que conecte con la API de NASA para explorar imágenes espaciales, permita a los usuarios organizar ese contenido en colecciones, y use IA generativa (OpenAI) para enriquecer la experiencia.
+## Decisiones técnicas y trade-offs
 
-### Funcionalidades core (obligatorias)
+### La API de rovers de la NASA ya no existe
 
-| Feature | Descripción |
-|---------|-------------|
-| **Búsqueda avanzada** | Buscar imágenes de NASA con filtros: fecha, rover, cámara, misión |
-| **Colecciones personalizadas** | Los usuarios pueden crear múltiples colecciones temáticas, no solo "favoritos" |
-| **Enriquecimiento con IA** | Generar descripciones, datos curiosos o contexto historico de las imágenes usando OpenAI (o cualquier LLM) |
-| **Autenticación** | Registro, login, y que cada usuario tenga sus propias colecciones |
+El reto pide filtrar por fecha, rover, cámara y misión. La API que lo hacía, Mars Rover Photos, fue archivada y responde 404. La otra que cita el enunciado, Image and Video Library, funciona, pero no tiene parámetros de rover ni de cámara.
 
-### Diferenciadores (elegir al menos 2)
+Se usan dos fuentes detrás de una misma interfaz: la Image and Video Library para texto, misión y años, y los feeds de imágenes crudas de JPL para rover, cámara, sol y fecha. Descarté buscar «curiosity mastcam» como texto, porque no es un filtro real; las copias de la API hechas por terceros, porque dependen de alguien ajeno a la NASA; y copiar el catálogo, porque solo Perseverance supera el millón de imágenes.
 
-| Feature | Descripción |
-|---------|-------------|
-| Comparador de imágenes | Seleccionar 2+ imágenes y ver side-by-side con análisis comparativo generado por IA |
-| Timeline interactivo | Visualizar imágenes en una línea de tiempo navegable |
-| Exportar coleccion | Generar un PDF o presentación con las imágenes y descripciones |
-| Búsqueda semántica | Buscar imágenes por descripción natural ("mostrame atardeceres en Marte") |
-| Sistema de tags | Taggear imágenes manualmente o con sugerencias de IA |
+**Costo:** los feeds de JPL no tienen documentación oficial y pueden cambiar sin aviso. Por eso hay un adaptador por fuente, validación de cada respuesta, tiempo máximo de espera, caché que se sirve aunque esté vencida si la fuente falla, y pruebas con respuestas reales guardadas.
 
-## Requisitos técnicos
+### Gemini en lugar de OpenAI
 
-### Frontend
+El enunciado nombra a OpenAI y sugiere su nivel gratuito. Al empezar el proyecto (diciembre de 2026), OpenAI funcionaba con prepago y un mínimo de 5 dólares, y no encontré créditos gratuitos para cuentas nuevas. El objetivo era costo cero y el enunciado permite «cualquier LLM».
 
-- Framework moderno (React, Vue 3, Angular, Svelte)
-- Estado global (Redux, Pinia, Zustand, o similar)
-- Diseño responsive
-- Manejo de estados de carga, error y vacío
-- Al menos **un test unitario** de componente
+Se usa Gemini, que es gratuito, con el SDK oficial de OpenAI contra su punto de acceso compatible. Solo documentar la integración habría dejado sin demostrar una funcionalidad obligatoria. Claude se descartó porque su API se paga aparte y no ofrece vectores, y el SDK propio de Gemini, porque complicaba el paso a OpenAI.
 
-### Backend
+**Cómo pasar a OpenAI.** Para generar textos se cambian variables de entorno:
 
-- API RESTful o GraphQL
-- Autenticación con JWT o sesiones
-- Validación de inputs
-- Rate limiting básico para proteger las llamadas a APIs externas
-- Al menos **un test unitario o de integración**
+| Variable | Gemini | OpenAI |
+|---|---|---|
+| `AI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | `https://api.openai.com/v1` |
+| `AI_API_KEY` | Clave de Google AI Studio | Clave de OpenAI |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Un modelo con visión y salida estructurada |
+| `AI_EMBEDDING_MODEL` | `gemini-embedding-2` | Un modelo con salida de 768 dimensiones |
+| `AI_REASONING_EFFORT` | `low` | Vacío si el modelo no lo admite |
 
-### Base de datos
+La búsqueda por descripción depende del modelo y necesita además: recalcular el catálogo (`pnpm catalog:build` y `pnpm db:seed`), medir con `pnpm search:eval` y ajustar en el código el umbral de similitud, y revisar el formato del texto que se convierte en vector. **La integración con OpenAI no está probada con una clave real.**
 
-- Modelado relacional (PostgreSQL, MySQL, etc.) o documental coherente (MongoDB, Firebase, etc.)
-- Migraciones o seeds para facilitar el setup (o scripts para poblar datos iniciales)
+**Costo:** la cuota gratuita es limitada y Google puede usar el contenido para mejorar sus productos. Se envían datos públicos de la NASA, las frases de búsqueda, los tags propios al pedir sugerencias y el nombre de la colección al pedir una exhibición; nunca correos, nombres ni notas. Para cuidar la cuota, cada resultado se guarda y la IA solo se llama cuando alguien lo pide.
 
-### DevOps (bonus)
+### El modelo dejó de responder en producción
 
-- Dockerizar la aplicación (`docker-compose` para levantar todo)
-- README con arquitectura y decisiones técnicas
+Con la generación de contexto ya publicada, `gemini-4-hydrogen` empezó a agotar el tiempo de espera y a devolver 503. Los registros, que guardan modelo, duración y estado sin contenido ni claves, mostraron que el fallo estaba en el proveedor. Se cambió a `gemini-3.5-flash-lite` por variable de entorno, sin tocar código.
 
-## APIs requeridas
+### Búsqueda por descripción
 
-| API | Documentación |
-|-----|---------------|
-| NASA Image and Video Library | https://api.nasa.gov |
-| OpenAI GPT | https://platform.openai.com/docs |
+La NASA busca palabras en inglés: `sunset mars` encuentra resultados y `atardecer marte`, ninguno. No es viable calcular vectores de todo su archivo, así que se compara el significado sobre un catálogo propio de 1.462 imágenes en PostgreSQL con pgvector. Los vectores vienen calculados en el repositorio, para que instalar no gaste cuota.
 
-> **Nota:** La API de NASA es gratuita y solo requiere una API key que podes obtener en https://api.nasa.gov. Para OpenAI, podes usar el free tier o documentar como se integraria si no tenes acceso.
+Las frases sin sentido también devolvían imágenes. Se midieron las similitudes y el umbral quedó en 0,66.
 
-## Criterios de evaluación
+**Costo:** solo se encuentra lo indexado (el catálogo crece al guardar imágenes), y el margen del umbral es pequeño y depende del modelo.
 
-| Aspecto | Peso |
-|---------|------|
-| Funcionalidad completa | 25% |
-| Calidad y claridad del código | 25% |
-| Arquitectura y estructura del proyecto | 20% |
-| UI/UX y atención al detalle | 15% |
-| Testing y documentación | 10% |
-| Creatividad y extras | 5% |
+### Otras decisiones
 
-## Entrega
+| Decisión | Por qué | Costo |
+|---|---|---|
+| React con Vite, no Next.js | Es una aplicación interactiva con la API aparte | Sin renderizado en el servidor |
+| REST, no GraphQL | Sin experiencia previa sumaba riesgo sin aportar valor | La web pide recursos fijos |
+| PostgreSQL, no MongoDB | Usuarios, colecciones, imágenes y tags son relaciones | Hay que gestionar migraciones |
+| Token de 15 minutos en memoria y cookie de renovación que rota | Ningún token largo queda al alcance de un script | Renovar con dos peticiones a la vez exige cuidado |
+| PDF generado en la API | Las imágenes de la NASA no se pueden leer desde el navegador (CORS) | Ocupa la API mientras dibuja; máximo 30 imágenes |
+| La exhibición pública es una copia | Lo compartido no cambia sin que su autor lo revise | Hay que volver a publicar |
+| Límites en memoria, sin Redis | Hay una sola instancia | Se reinician con la API |
 
-Tu Pull Request debe incluir:
+### Seguridad
 
-- **Código fuente completo** con historial de commits (queremos ver tu proceso)
-- **README en tu repo** con:
-  - Instrucciones de instalación y ejecución
-  - Decisiones técnicas y trade-offs
-  - Que harías con más tiempo
-- **Deploy funcional** es un plus (Vercel, Railway, Render, etc.)
+Contraseñas con Argon2id; consultas privadas filtradas por dueño (lo ajeno responde 404); entradas validadas con Zod; límites por IP y por usuario; política de contenido en la web; claves solo en variables de entorno del servidor.
 
-### Estructura del PR
+### Pruebas
 
-En la descripción de tu PR, contanos:
+La API se prueba con Vitest y Supertest, la web con Testing Library y MSW, y los recorridos completos con Playwright y axe, incluida la accesibilidad y el ancho de 360 px. Ninguna prueba llama a la NASA ni a un proveedor de IA.
 
-1. ¿Qué construiste y por qué tomaste las decisiones que tomaste?
-2. ¿Qué diferenciadores elegiste y por qué?
-3. ¿Qué mejorías si tuvieras más tiempo?
-4. ¿Cualquier cosa que quieras que sepamos antes de revisar?
+**Costo:** las pruebas de la API usan repositorios en memoria, para correr sin base de datos; el SQL y las restricciones se comprobaron a mano y con las pruebas de extremo a extremo.
 
-## Consejos para destacar
+## Despliegue
 
-- **Commits atomicos y descriptivos** — nos importa ver como pensas, no un solo commit con todo
-- **Maneja errores de forma elegante** — tanto en frontend como backend. Los estados vacios y de error son parte de la UX
-- **Pensa en la seguridad** — no expongas API keys en el codigo, valida inputs, sanitiza datos
-- **Documenta las decisiones tecnicas** — especialmente los trade-offs. "Elegi X porque Y" vale más que la solución perfecta sin explicación
-- **Sorprendenos** — que harias diferente si este fuera tu producto?
+| Pieza | Servicio | Por qué |
+|---|---|---|
+| Web | Vercel | Sitio estático; reenvía `/api` a la API, así no hace falta CORS |
+| API | Render | Ejecuta la misma imagen de Docker que en local |
+| Base de datos | Neon | PostgreSQL con pgvector, sin vencimiento a 30 días |
 
-## ¿Preguntas?
+Las ramas de trabajo se integran en `dev` y se publica al pasar `dev` a `main`: Vercel y Render despliegan solos, y la API aplica las migraciones al arrancar. Descarté el PostgreSQL de Render porque vence a los 30 días y el enlace podría estar roto el día de la revisión.
 
-Si algo no esta claro, [abri un issue](https://github.com/mindshoresl/challenge/issues) en este repositorio. Hacer buenas preguntas es una habilidad que valoramos mucho.
+El primer despliegue falló porque la conexión de las migraciones apuntaba a la base local; se corrigió usando la conexión directa de Neon.
 
-También podés escribirnos a **talent@mindshore.io**.
+Estado de la API publicada: https://challenge-orbita-mindshore.vercel.app/api/health
 
-## Sobre MindShore
+## Limitaciones conocidas
 
-Somos una empresa de tecnología con presencia en mas de 12 países. Trabajamos en proyectos de Data & Analytics, Software Engineering, ERP/CRM e IA aplicada para clientes globales.
+- La primera visita puede tardar y la cuota de IA es limitada, por persona o, sin sesión, por dirección IP. Si se agota, lo ya generado sigue visible.
+- La búsqueda por descripción trabaja sobre un catálogo propio.
+- El PDF incluye la colección aunque haya un filtro por tags.
+- La selección del comparador se vacía al recargar la página.
+- No hay verificación de correo ni recuperación de contraseña.
 
-Más info en [mindshore.io](https://mindshore.io/) y nuestro [LinkedIn](https://www.linkedin.com/company/mindshore)
+## Qué haría con más tiempo
 
+### Español e inglés
 
-**Buena suerte. Esperamos ver tu talento.**
+Permitiría elegir el idioma de la interfaz. Incluye las pantallas, el manual, los mensajes de validación, los errores de la API y los textos de la IA, que ya se guardan con su idioma.
+
+### Recuperación de contraseña y verificación de correo
+
+Es lo primero que falta para usuarios reales. El plan gratuito de Render bloquea los puertos de correo habituales, así que usaría un servicio de envío por HTTPS, con enlaces de un solo uso y con caducidad.
+
+### Un asistente que arme colecciones
+
+La persona pediría, por ejemplo, «la historia de la exploración lunar». Un agente buscaría en las fuentes de la NASA y en el catálogo, ordenaría las imágenes, explicaría por qué eligió cada una y propondría la colección. Nada se guardaría sin su aprobación.
+
+Sería un solo agente con herramientas (buscar, filtrar y proponer), con un máximo de pasos y dentro de los límites de IA. No usaría varios agentes: añaden coste, demora y puntos de fallo sin resolver aquí nada más.
